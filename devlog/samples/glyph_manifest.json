@@ -1,0 +1,21 @@
+{
+  "entries": [
+    { "symbol_id": "WheelSuspensionController", "tier": "hero" },
+    { "symbol_id": "RoverDrivetrain", "tier": "hero" },
+    { "symbol_id": "VehiclePhysicsFacade", "tier": "hero" },
+    { "symbol_id": "BlenderSceneBinding", "tier": "hero" },
+    { "symbol_id": "AgentLayoutCluster", "tier": "hero" },
+    { "symbol_id": "TelemetryPulseGraph", "tier": "hero" },
+    { "symbol_id": "UniversalIRModule", "tier": "hero" },
+    { "symbol_id": "SplinePathConstraint", "tier": "hero" },
+    { "symbol_id": "InventorySlotComponent", "tier": "hero" },
+    { "symbol_id": "QuestStreamViewport", "tier": "hero" },
+    { "symbol_id": "OnTick", "tier": "coverage" },
+    { "symbol_id": "GetObject", "tier": "coverage" },
+    { "symbol_id": "SetCustomProperty", "tier": "coverage" },
+    { "symbol_id": "Log", "tier": "coverage" },
+    { "symbol_id": "BoolLiteral", "tier": "coverage" },
+    { "symbol_id": "I32Add", "tier": "coverage" },
+    { "symbol_id": "StackFrame", "tier": "coverage" }
+  ]
+}

@@ -10,7 +10,26 @@ Atomic uses a **Cargo workspace** for Rust tools and crates, plus **CMake** for 
 | **CMake ≥ 3.20** | Required on **Windows** for the C++ version library and tests. |
 | **MSVC 2022** | Visual Studio Build Tools on the RTX 3070 dev box; GitHub Actions uses `windows-latest`. |
 
-Linux CI runs **`cargo check` / `cargo test`** only until Phase 0.6 (Docker image).
+Linux CI **builds forma**, runs **glyph + devlog smoke**, and **`cargo test`**.
+
+### forma (GPL — subprocess only)
+
+```powershell
+git submodule update --init tools/forma
+cargo build --release -p forma-cli --manifest-path tools/forma/Cargo.toml
+$env:FORMA_BIN = "F:\Atomic\tools\forma\target\release\forma.exe"
+```
+
+Atomic MIT crates **never link** forma; see [`NOTICE`](../NOTICE).
+
+### Phase 0.1 tools
+
+```powershell
+$env:ATOMIC_REPO_ROOT = "F:\Atomic"
+cargo build --release -p atomic-glyph -p atomic-mcp -p devlog-viewer
+cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
+cargo run -p devlog-viewer --release -- --ffmpeg F:\ffmpeg\bin\ffmpeg.exe
+```
 
 ## Quick start (Windows)
 
@@ -26,7 +45,7 @@ ctest --test-dir build -C Release
 
 | Path | Purpose |
 |------|---------|
-| `crates/` | Rust workspace members (`atomic-version`, later `atomic-glyph`, `atomic-mcp`, …) |
+| `crates/` | `atomic-version`, `atomic-glyphs`, `atomic-glyph`, `atomic-mcp`, `devlog-viewer` |
 | `include/`, `src/` | C++ editor / 3OS embedding |
 | `cmake/` | Future extras (3OS fetch, install rules) |
 | `third_party/3OS` | Git submodule — documented in `COMPAT.md`; **not built** until Phase 0.7 |

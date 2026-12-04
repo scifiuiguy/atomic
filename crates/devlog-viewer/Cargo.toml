@@ -1,0 +1,18 @@
+[package]
+name = "devlog-viewer"
+description = "Headless cluster renderer for devlog PNG/GIF captures"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "devlog-viewer"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+atomic-glyphs.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+png = "0.17"

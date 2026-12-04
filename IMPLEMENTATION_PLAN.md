@@ -234,32 +234,32 @@ All items must pass on the <b>prototype hardware</b> target:
 <p><b>Goal:</b> Semi-transparent origami-style node glyphs and <b>social-ready captures</b> (screenshots + GIFs) as early as possible—before <code>.3vpl</code> or the full editor exist.</p>
 
 <ul>
-<li>[ ] <b>Task 1.1: Vendor forma</b>
+<li>[x] <b>Task 1.1: Vendor forma</b>
 <ul>
-<li>[ ] Submodule or pinned checkout under <code>tools/forma/</code>.</li>
-<li>[ ] Build / install documented in <code>docs/BUILD.md</code>.</li>
+<li>[x] Submodule or pinned checkout under <code>tools/forma/</code>.</li>
+<li>[x] Build / install documented in <code>docs/BUILD.md</code>.</li>
 </ul></li>
-<li>[ ] <b>Task 1.2: <code>atomic-glyph</code> CLI</b>
+<li>[x] <b>Task 1.2: <code>atomic-glyph</code> CLI</b>
 <ul>
-<li>[ ] Input: <code>symbol_id</code> + style tokens → output: <b>GLB</b> (or <code>.3glyph</code> aligned with 3OS glyph packs later).</li>
-<li>[ ] Material defaults: semi-transparent, origami-like faceted mesh (iterate with forma MCP if faster).</li>
-<li>[ ] Batch mode: generate N glyphs with a <b>bounded worker pool</b> (cap concurrency to avoid thrashing forma).</li>
+<li>[x] Input: <code>symbol_id</code> + style tokens → output: <b>GLB</b> (or <code>.3glyph</code> aligned with 3OS glyph packs later).</li>
+<li>[x] Material defaults: semi-transparent, origami-like faceted mesh (iterate with forma MCP if faster).</li>
+<li>[x] Batch mode: generate N glyphs with a <b>bounded worker pool</b> (cap concurrency to avoid thrashing forma).</li>
 </ul></li>
-<li>[ ] <b>Task 1.3: Glyph cache</b>
+<li>[x] <b>Task 1.3: Glyph cache</b>
 <ul>
-<li>[ ] Content-addressed cache <code>~/.atomic/glyphs/</code> or repo <code>.atomic/cache/</code> keyed by <code>symbol_id</code> + style hash.</li>
+<li>[x] Content-addressed cache <code>~/.atomic/glyphs/</code> or repo <code>.atomic/cache/</code> keyed by <code>symbol_id</code> + style hash.</li>
 <li>[ ] Wire cache entries into <code>.3vpl</code> <code>glyph_ref</code> in Phase 0.2 (not a blocker for devlog).</li>
 </ul></li>
-<li>[ ] <b>Task 1.4: <code>atomic-mcp</code> (glyph tools only)</b>
+<li>[x] <b>Task 1.4: <code>atomic-mcp</code> (glyph tools only)</b>
 <ul>
-<li>[ ] Implement <code>atomic-mcp</code> (stdio transport minimum).</li>
-<li>[ ] Tools: <code>generate_glyph</code>, <code>generate_glyph_batch</code>, <code>list_tools</code> — schemas in <code>docs/skills/</code> + <code>docs/AGENT_MCP.md</code>.</li>
+<li>[x] Implement <code>atomic-mcp</code> (stdio transport minimum).</li>
+<li>[x] Tools: <code>generate_glyph</code>, <code>generate_glyph_batch</code>, <code>list_tools</code> — schemas in <code>docs/skills/</code> + <code>docs/AGENT_MCP.md</code>.</li>
 </ul></li>
-<li>[ ] <b>Task 1.5: Devlog capture kit</b>
+<li>[x] <b>Task 1.5: Devlog capture kit</b>
 <ul>
-<li>[ ] <code>devlog/</code> staging scene: assemble a <b>cluster of sample glyphs</b> (Blender, <code>tools/devlog-viewer</code>, or glTF viewer—pick fastest path).</li>
-<li>[ ] <code>docs/devlog/CAPTURE.md</code> — lighting, camera angles, export settings for <b>PNG</b> stills and <b>GIF/WebM</b> loops (spin / pulse placeholder OK).</li>
-<li>[ ] Ship at least one <b>hero still</b> + one <b>short GIF</b> under <code>devlog/out/</code> or attach to GitHub Release <code>v0.1.0</code> for social posts.</li>
+<li>[x] <code>devlog/</code> staging scene: assemble a <b>cluster of sample glyphs</b> (Blender, <code>tools/devlog-viewer</code>, or glTF viewer—pick fastest path).</li>
+<li>[x] <code>docs/devlog/CAPTURE.md</code> — lighting, camera angles, export settings for <b>PNG</b> stills and <b>GIF/WebM</b> loops (spin / pulse placeholder OK).</li>
+<li>[x] Ship at least one <b>hero still</b> + one <b>short GIF</b> under <code>devlog/out/</code> or attach to GitHub Release <code>v0.1.0</code> for social posts.</li>
 </ul></li>
 </ul>
 

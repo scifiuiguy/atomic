@@ -1,0 +1,7 @@
+Atomic — MIT licensed (see LICENSE).
+
+This repository vendors third-party tools invoked as separate programs (no GPL
+code is linked into MIT-licensed crates):
+
+- forma (tools/forma/) — GNU General Public License v3.0 or later.
+  Built and run as the `forma` CLI subprocess only. See tools/forma/LICENSE.

@@ -10,6 +10,9 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ATOMIC_REPO_ROOT: ${{ github.workspace }}
+
 jobs:
   windows:
     name: Windows (CMake + Rust)
@@ -34,7 +37,7 @@ jobs:
         run: ctest --test-dir build -C Release --output-on-failure
 
   linux:
-    name: Linux (Rust)
+    name: Linux (Rust + forma smoke)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,15 +46,39 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Build forma CLI
+        run: cargo build --release -p forma-cli --manifest-path tools/forma/Cargo.toml
+
       - name: Cargo check
         run: cargo check --workspace --verbose
 
       - name: Rust tests
         run: cargo test --workspace --verbose
 
+      - name: Glyph batch smoke
+        env:
+          FORMA_BIN: ${{ github.workspace }}/tools/forma/target/release/forma
+        run: cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
+
+      - name: Devlog capture smoke
+        env:
+          FORMA_BIN: ${{ github.workspace }}/tools/forma/target/release/forma
+        run: cargo run -p devlog-viewer --release -- --ffmpeg /usr/bin/ffmpeg
+
       - name: Required docs
         run: |
           set -e
-          for f in docs/BUILD.md docs/COMPAT.md docs/PARALLELISM.md docs/QUEST_TESTING.md docs/PROTOTYPE_RUNBOOK.md docs/LEGACY_MAP.md; do
+          for f in docs/BUILD.md docs/COMPAT.md docs/PARALLELISM.md docs/QUEST_TESTING.md docs/PROTOTYPE_RUNBOOK.md docs/LEGACY_MAP.md docs/AGENT_MCP.md docs/devlog/CAPTURE.md; do
             test -f "$f" || (echo "missing $f" && exit 1)
           done
+
+      - name: Upload devlog captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: devlog-out
+          path: |
+            devlog/out/hero.png
+            devlog/out/hero.gif

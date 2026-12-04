@@ -2,12 +2,21 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
+## v0.1.0 (Phase 0.1)
+
+| Dependency | Pin | Built in this release? |
+|------------|-----|------------------------|
+| [forma](https://github.com/wrong-nebula/forma) | Submodule `tools/forma` @ **`main`** | Yes — `forma` CLI subprocess only (GPL) |
+| [3OS](https://github.com/scifiuiguy/3OS) | `third_party/3OS` @ `3ad4e530b2a56e635dd81279c901313e119551b8` (unchanged from 0.0.1) | No |
+
+**forma commit (v0.1.0):** `5cecae80d791c63d0e9524996b51a3183d6f472c` (`main` at submodule add)
+
 ## v0.0.1 (Phase 0.0)
 
 | Dependency | Pin | Built in this release? |
 |------------|-----|------------------------|
 | [3OS](https://github.com/scifiuiguy/3OS) | Submodule `third_party/3OS` @ **`main`** (track branch; record SHA when tagging) | No — header/link integration starts Phase **0.7** |
-| [forma](https://github.com/wrong-nebula/forma) | — | Phase **0.1** |
+| [forma](https://github.com/wrong-nebula/forma) | See **v0.1.0** above | — |
 | [3OS_Unity](https://github.com/scifiuiguy/3OS_Unity) | — | Quest harness Phase **0.7** |
 
 ### Updating the 3OS submodule

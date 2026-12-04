@@ -1,0 +1,23 @@
+{
+  "name": "generate_glyph_batch",
+  "description": "Batch-generate glyphs from devlog/samples/glyph_manifest.json or an explicit symbol list.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "manifest_path": {
+        "type": "string",
+        "description": "Path to glyph manifest JSON (entries with symbol_id and tier)."
+      },
+      "symbols": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "jobs": {
+        "type": "integer",
+        "default": 4,
+        "description": "Max parallel forma subprocesses."
+      },
+      "glb_only": { "type": "boolean", "default": false }
+    }
+  }
+}

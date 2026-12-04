@@ -1,0 +1,19 @@
+{
+  "name": "generate_glyph",
+  "description": "Generate a semi-transparent origami-style Atomic node glyph via forma; writes .glb and .3glyph into the content-addressed cache.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "symbol_id": {
+        "type": "string",
+        "description": "Stable symbol name (e.g. class name WheelSuspensionController)."
+      },
+      "glb_only": {
+        "type": "boolean",
+        "default": false,
+        "description": "When true, skip .3glyph THREEOS_glyph packaging."
+      }
+    },
+    "required": ["symbol_id"]
+  }
+}

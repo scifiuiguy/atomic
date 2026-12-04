@@ -1,3 +1,4 @@
 [toolchain]
 channel = "stable"
 profile = "minimal"
+# forma (tools/forma) requires Rust 1.82+ (see its workspace Cargo.toml).

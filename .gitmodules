@@ -2,3 +2,7 @@
 	path = third_party/3OS
 	url = https://github.com/scifiuiguy/3OS.git
 	branch = main
+[submodule "tools/forma"]
+	path = tools/forma
+	url = https://github.com/wrong-nebula/forma.git
+	branch = main
