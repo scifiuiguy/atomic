@@ -2,7 +2,7 @@ mod glb_mesh;
 mod render;
 
 use anyhow::{Context, Result};
-use atomic-glyphs::{
+use atomic_glyphs::{
     generate_glyph, repo_root, resolve_forma_bin, GlyphCache, GlyphManifest, GlyphTier,
     CachePaths,
 };

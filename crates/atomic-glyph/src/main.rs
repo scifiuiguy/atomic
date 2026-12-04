@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use atomic-glyphs::{
+use atomic_glyphs::{
     generate_glyph, resolve_forma_bin, GlyphCache, GlyphManifest, GlyphStyle, CachePaths,
     DEFAULT_BATCH_CONCURRENCY,
 };
@@ -116,7 +116,7 @@ fn main() -> Result<()> {
 }
 
 fn copy_outputs(
-    out: &atomic-glyphs::GenerateOutput,
+    out: &atomic_glyphs::GenerateOutput,
     dir: &std::path::Path,
     symbol_id: &str,
 ) -> Result<()> {

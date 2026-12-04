@@ -1,7 +1,7 @@
 //! MCP stdio server (glyph tools only — Phase 0.1).
 
 use anyhow::{Context, Result};
-use atomic-glyphs::{
+use atomic_glyphs::{
     generate_glyph, resolve_forma_bin, GlyphCache, GlyphManifest, GlyphStyle, CachePaths,
     DEFAULT_BATCH_CONCURRENCY,
 };
