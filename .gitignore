@@ -1,1 +1,38 @@
 /examples/
+
+# Legacy Unity / .NET tooling artifacts (keep source tracked)
+legacy/**/.obj/
+
+# Rust
+/target/
+**/*.rs.bk
+
+# CMake / MSVC
+/build/
+/out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+*.user
+*.suo
+*.sln.docstates
+x64/
+x86/
+[Dd]ebug/
+[Rr]elease/
+.vs/
+
+# Atomic caches & devlog outputs
+/.atomic/
+/devlog/out/
+/devlog/quest/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/

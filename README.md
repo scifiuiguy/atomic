@@ -1,7 +1,8 @@
 # Atomic: A 3D Visual Programming Language for Spatial Computing
 
 [![3OS](https://img.shields.io/badge/OS-3OS-blue.svg)](https://github.com/scifiuiguy/3OS)
-[![Spec](https://img.shields.io/badge/Status-Pre--spec-lightgrey.svg)]()
+[![CI](https://github.com/scifiuiguy/atomic/actions/workflows/ci.yml/badge.svg)](https://github.com/scifiuiguy/atomic/actions/workflows/ci.yml)
+[![Spec](https://img.shields.io/badge/Status-Pre--alpha-lightgrey.svg)]()
 
 Visual Studio did not invent C++, but for a generation of Windows developers it became the default surface for reading, writing, and debugging high-level code. **Atomic** aims to play a similar role inside **[3OS](https://github.com/scifiuiguy/3OS)**: the default **3D visual programming language (VPL)** for authoring, inspecting, and live-debugging spatial behavior across hybrid 2D/3D enterprise workspaces.
 
@@ -10,7 +11,7 @@ Where 2D node graphs force you to zoom in on rectangles to read text labels, Ato
 **[3OS](https://github.com/scifiuiguy/3OS)** supplies volumetric **selection and manipulation** for VPL nodes (pinch, drag, multi-select, telekinesis, voodoo volumes, and the rest of the OS interaction model). In most workflows, **agents**—not manual placement—will arrange node graphs into clusters and matrices tuned for adjacency and live execution visualization. Direct hand-editing remains supported wherever precision or pedagogy demands it.
 
 <blockquote>
-<p><b>Note on early design material:</b> Collapsible sections below include <b>placeholder</b> architecture drawn from preliminary brainstorming (including suggestions from Gemini in <code>notes/temp.md</code>). None of that is committed implementation yet; it exists to give us concrete headings to refine <b>one section at a time</b>.</p>
+<p><b>Note on early design material:</b> Collapsible sections below include <b>placeholder</b> architecture and headings to refine <b>one section at a time</b> as phases in <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a> land.</p>
 </blockquote>
 
 <hr style="border: 1px solid gray;">
@@ -462,7 +463,7 @@ cd atomic
 
 On the <b>laptop prototype</b>, expect day-to-day iteration inside the <b>volume-manager container</b> (graphs, IR, glyph skill) with <b>two lightweight VMs</b> only for host-app smoke tests—not full production DCC load.
 
-<i>(Placeholder — CMake/cargo/npm decisions, CI, 3OS SDK submodule pin, <code>forma</code> vendoring or submodule.)</i>
+<p>Build: see <a href="docs/BUILD.md"><code>docs/BUILD.md</code></a> (Cargo workspace + CMake; <code>third_party/3OS</code> submodule pinned in <code>docs/COMPAT.md</code>).</p>
 
 </details>
 </blockquote>

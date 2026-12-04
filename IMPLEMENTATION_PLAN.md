@@ -189,20 +189,20 @@ All items must pass on the <b>prototype hardware</b> target:
 <p><b>Goal:</b> Tree builds, versions export, CI is green, no VPL logic yet.</p>
 
 <ul>
-<li>[ ] <b>Task 0.1: Layout &amp; policy</b>
+<li>[x] <b>Task 0.1: Layout &amp; policy</b>
 <ul>
-<li>[ ] Add root <code>LICENSE</code>, <code>.gitignore</code> updates, <code>docs/</code> (<code>COMPAT.md</code>, <code>PROTOTYPE_RUNBOOK.md</code>, <code>PARALLELISM.md</code>, <code>QUEST_TESTING.md</code> stubs).</li>
-<li>[ ] Choose primary build orchestration (e.g. <b>CMake</b> superbuild or <b>cargo</b> workspace + CMake for C++ interop) and document in <code>docs/BUILD.md</code>.</li>
-<li>[ ] Reserve <code>src/</code>, <code>include/</code>, <code>tools/forma/</code>, <code>docker/</code>, <code>schemas/</code>, <code>tests/</code>, <code>devlog/</code> (capture scenes + published PNG/GIF exports; large binaries via <code>.gitignore</code> or release assets).</li>
+<li>[x] Add root <code>LICENSE</code>, <code>.gitignore</code> updates, <code>docs/</code> (<code>COMPAT.md</code>, <code>PROTOTYPE_RUNBOOK.md</code>, <code>PARALLELISM.md</code>, <code>QUEST_TESTING.md</code> stubs).</li>
+<li>[x] Choose primary build orchestration (e.g. <b>CMake</b> superbuild or <b>cargo</b> workspace + CMake for C++ interop) and document in <code>docs/BUILD.md</code>.</li>
+<li>[x] Reserve <code>src/</code>, <code>include/</code>, <code>tools/forma/</code>, <code>docker/</code>, <code>schemas/</code>, <code>tests/</code>, <code>devlog/</code> (capture scenes + published PNG/GIF exports; large binaries via <code>.gitignore</code> or release assets).</li>
 </ul></li>
-<li>[ ] <b>Task 0.2: Version &amp; CI</b>
+<li>[x] <b>Task 0.2: Version &amp; CI</b>
 <ul>
-<li>[ ] Export <code>atomic_version()</code> (or semver file consumed by CI).</li>
-<li>[ ] GitHub Actions: <b>parallel</b> jobs (Windows + Linux container) on push; builds use parallel compile (<code>cmake --build -j</code> / <code>cargo build -j</code>).</li>
+<li>[x] Export <code>atomic_version()</code> (or semver file consumed by CI).</li>
+<li>[x] GitHub Actions: <b>parallel</b> jobs (Windows + Linux container) on push; builds use parallel compile (<code>cmake --build -j</code> / <code>cargo build -j</code>).</li>
 </ul></li>
-<li>[ ] <b>Task 0.3: Legacy boundary</b>
+<li>[x] <b>Task 0.3: Legacy boundary</b>
 <ul>
-<li>[ ] <code>docs/LEGACY_MAP.md</code> — one-page map from <code>legacy/</code> Unity prefabs to new spec terms (no port code required).</li>
+<li>[x] <code>docs/LEGACY_MAP.md</code> — one-page map from <code>legacy/</code> Unity prefabs to new spec terms (no port code required).</li>
 </ul></li>
 </ul>
 

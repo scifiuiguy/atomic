@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (CMake + Rust)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust tests
+        run: cargo test --workspace --verbose
+
+      - name: CMake configure
+        run: cmake -S . -B build
+
+      - name: CMake build
+        run: cmake --build build --config Release -j
+
+      - name: CTest
+        run: ctest --test-dir build -C Release --output-on-failure
+
+  linux:
+    name: Linux (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo check
+        run: cargo check --workspace --verbose
+
+      - name: Rust tests
+        run: cargo test --workspace --verbose
+
+      - name: Required docs
+        run: |
+          set -e
+          for f in docs/BUILD.md docs/COMPAT.md docs/PARALLELISM.md docs/QUEST_TESTING.md docs/PROTOTYPE_RUNBOOK.md docs/LEGACY_MAP.md; do
+            test -f "$f" || (echo "missing $f" && exit 1)
+          done

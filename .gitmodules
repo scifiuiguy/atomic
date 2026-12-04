@@ -1,0 +1,4 @@
+[submodule "third_party/3OS"]
+	path = third_party/3OS
+	url = https://github.com/scifiuiguy/3OS.git
+	branch = main
