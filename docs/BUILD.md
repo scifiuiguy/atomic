@@ -17,7 +17,7 @@ Linux CI **builds forma**, runs **glyph + devlog smoke**, and **`cargo test`**.
 ```powershell
 git submodule update --init tools/forma
 cargo build --release -p forma-cli --manifest-path tools/forma/Cargo.toml
-$env:FORMA_BIN = "F:\Atomic\tools\forma\target\release\forma.exe"
+$env:FORMA_BIN = Join-Path $PWD.Path "tools\forma\target\release\forma.exe"
 ```
 
 Atomic MIT crates **never link** forma; see [`NOTICE`](../NOTICE).
@@ -25,16 +25,16 @@ Atomic MIT crates **never link** forma; see [`NOTICE`](../NOTICE).
 ### Phase 0.1 tools
 
 ```powershell
-$env:ATOMIC_REPO_ROOT = "F:\Atomic"
+$env:ATOMIC_REPO_ROOT = $PWD.Path
 cargo build --release -p atomic-glyph -p atomic-mcp -p devlog-viewer
 cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
-cargo run -p devlog-viewer --release -- --ffmpeg F:\ffmpeg\bin\ffmpeg.exe
+cargo run -p devlog-viewer --release
 ```
 
 ## Quick start (Windows)
 
 ```powershell
-cd f:\Atomic
+cd C:\path\to\atomic
 cargo test --workspace
 cmake -S . -B build
 cmake --build build --config Release -j

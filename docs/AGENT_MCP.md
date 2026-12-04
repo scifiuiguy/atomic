@@ -27,16 +27,16 @@ Schemas: [`docs/skills/`](skills/).
 {
   "mcpServers": {
     "atomic": {
-      "command": "F:\\\\Atomic\\\\target\\\\release\\\\atomic-mcp.exe",
+      "command": "C:/path/to/atomic/target/release/atomic-mcp.exe",
       "env": {
-        "FORMA_BIN": "F:\\\\Atomic\\\\tools\\\\forma\\\\target\\\\release\\\\forma.exe",
-        "ATOMIC_REPO_ROOT": "F:\\\\Atomic"
+        "FORMA_BIN": "C:/path/to/atomic/tools/forma/target/release/forma.exe",
+        "ATOMIC_REPO_ROOT": "C:/path/to/atomic"
       }
     }
   }
 }
 ```
 
-(Use forward slashes or escaped backslashes on Windows.)
+Replace `C:/path/to/atomic` with your clone. On Windows, forward slashes work in JSON; escaped backslashes are fine too.
 
 Until 3OS hosts local agents, this server is the canonical agent surface for graph/glyph work in dev — see [`IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md#agent-mcp-bridge).

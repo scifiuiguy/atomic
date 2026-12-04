@@ -8,7 +8,7 @@ use atomic_glyphs::{
 };
 use clap::Parser;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 #[derive(Parser)]
 #[command(name = "devlog-viewer", about = "Render hero glyph cluster to devlog/out")]
@@ -77,7 +77,7 @@ fn main() -> Result<()> {
     let hero = frames_dir.join("frame_0000.png");
     std::fs::copy(&hero, cli.out_dir.join("hero.png"))?;
 
-    if let Some(ffmpeg) = cli.ffmpeg.or_else(default_ffmpeg) {
+    if let Some(ffmpeg) = resolve_ffmpeg(cli.ffmpeg) {
         let gif = cli.out_dir.join("hero.gif");
         let pattern = frames_dir.join("frame_%04d.png");
         let status = Command::new(&ffmpeg)
@@ -105,7 +105,28 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn default_ffmpeg() -> Option<PathBuf> {
-    let p = PathBuf::from(r"F:\ffmpeg\bin\ffmpeg.exe");
-    p.is_file().then_some(p)
+fn resolve_ffmpeg(cli_override: Option<PathBuf>) -> Option<PathBuf> {
+    if let Some(p) = cli_override {
+        return p.is_file().then_some(p);
+    }
+    if let Ok(s) = std::env::var("FFMPEG") {
+        let p = PathBuf::from(&s);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    if ffmpeg_on_path() {
+        return Some(PathBuf::from("ffmpeg"));
+    }
+    None
+}
+
+fn ffmpeg_on_path() -> bool {
+    Command::new("ffmpeg")
+        .arg("-version")
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
 }

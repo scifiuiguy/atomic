@@ -2,26 +2,35 @@
 
 Outputs go to **`devlog/out/`** (gitignored). CI uploads them as workflow artifacts.
 
-**One command (Windows):** from repo root, run `devlog\capture-devlog.bat` (optional env `FFMPEG` if not at `F:\ffmpeg\bin\ffmpeg.exe` or on `PATH`).
+**One command (Windows):** from repo root, run `devlog\capture-devlog.bat` (optional env `FFMPEG` if `ffmpeg` is not on `PATH`).
 
 ## Prerequisites
 
 - Built **forma** CLI (`tools/forma/target/release/forma`)
 - Built **atomic-glyph** + **devlog-viewer**
-- **ffmpeg** on `PATH` (Windows: `F:\ffmpeg\bin\ffmpeg.exe`)
+- **ffmpeg** on `PATH`, or set **`FFMPEG`** to the full path of `ffmpeg.exe`
 
 ## Generate glyphs
 
 ```powershell
-$env:FORMA_BIN = "F:\Atomic\tools\forma\target\release\forma.exe"
-$env:ATOMIC_REPO_ROOT = "F:\Atomic"
+cd C:\path\to\atomic   # your clone
+$env:ATOMIC_REPO_ROOT = $PWD.Path
+$env:FORMA_BIN = Join-Path $PWD.Path "tools\forma\target\release\forma.exe"
 cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
 ```
 
 ## Hero still + orbit GIF
 
 ```powershell
-cargo run -p devlog-viewer --release -- --ffmpeg F:\ffmpeg\bin\ffmpeg.exe
+cargo run -p devlog-viewer --release
+```
+
+If `ffmpeg` is not on `PATH`:
+
+```powershell
+$env:FFMPEG = "C:\path\to\ffmpeg\bin\ffmpeg.exe"
+cargo run -p devlog-viewer --release
+# or: cargo run -p devlog-viewer --release -- --ffmpeg $env:FFMPEG
 ```
 
 Produces (camera auto-fits the cluster; default `--zoom 1.35` favors readable facet detail):
