@@ -46,7 +46,7 @@ fn forma_script(symbol_id: &str, style: &GlyphStyle) -> String {
     let hgt = 0.075 * scale;
     let bevel = 0.008 + style.facets.clamp(0.0, 1.0) * 0.012;
     let subsurf_line = if style.facets > 0.5 {
-        "  | subsurf(1)\n"
+        "\n  | subsurf(levels=1)"
     } else {
         ""
     };
@@ -54,7 +54,9 @@ fn forma_script(symbol_id: &str, style: &GlyphStyle) -> String {
     format!(
         r#"units("m")
 # Atomic node glyph — {symbol_id}
-body = box({w:.5}, {hgt:.5}, {d:.5}) | bevel({bevel:.5}){subsurf_line}  | mat("glyph", color=({r:.3}, {g:.3}, {b:.3}, {a:.3}), alpha={a:.3}, metallic=0.2, roughness=0.38, double_sided=true)
+body = box({w:.5}, {hgt:.5}, {d:.5})
+  | bevel(vertical, {bevel:.5}, segs=2){subsurf_line}
+  | mat("glyph", color=({r:.3}, {g:.3}, {b:.3}, {a:.3}), alpha={a:.3}, metallic=0.2, roughness=0.38, double_sided=true)
 "#
     )
 }
