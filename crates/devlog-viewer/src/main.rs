@@ -23,6 +23,9 @@ struct Cli {
     height: u32,
     #[arg(long, default_value_t = 48)]
     frames: u32,
+    /// Camera zoom; higher fills more of the frame (default tuned for glyph detail).
+    #[arg(long, default_value_t = 1.35)]
+    zoom: f32,
     #[arg(long)]
     ffmpeg: Option<PathBuf>,
 }
@@ -66,7 +69,7 @@ fn main() -> Result<()> {
 
     for f in 0..cli.frames {
         let angle = (f as f32 / cli.frames as f32) * std::f32::consts::TAU;
-        let img = render::render_cluster(&mesh_refs, cli.width, cli.height, angle);
+        let img = render::render_cluster(&mesh_refs, cli.width, cli.height, angle, cli.zoom);
         let path = frames_dir.join(format!("frame_{f:04}.png"));
         render::write_png(&path, &img, cli.width, cli.height)?;
     }

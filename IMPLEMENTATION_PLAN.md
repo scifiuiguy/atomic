@@ -219,7 +219,11 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> <code>cmake --build</code> / equivalent succeeds; CI badge green; tag <code>v0.0.1</code> — then start <b>Phase 0.1 (glyphs / devlog)</b> immediately.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] <code>cmake --build</code> / <code>cargo test --workspace</code> succeed; CI green (Windows + Linux jobs).</li>
+<li>[ ] Git tag <code>v0.0.1</code> on the Phase 0.0 scaffold commit (not cut yet; <code>VERSION</code> is already <code>0.1.0</code>).</li>
+</ul>
 
 </details>
 </blockquote>
@@ -259,7 +263,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <ul>
 <li>[x] <code>devlog/</code> staging scene: assemble a <b>cluster of sample glyphs</b> (Blender, <code>tools/devlog-viewer</code>, or glTF viewer—pick fastest path).</li>
 <li>[x] <code>docs/devlog/CAPTURE.md</code> — lighting, camera angles, export settings for <b>PNG</b> stills and <b>GIF/WebM</b> loops (spin / pulse placeholder OK).</li>
-<li>[x] Ship at least one <b>hero still</b> + one <b>short GIF</b> under <code>devlog/out/</code> or attach to GitHub Release <code>v0.1.0</code> for social posts.</li>
+<li>[x] Ship at least one <b>hero still</b> + one <b>short GIF</b> under <code>devlog/out/</code> (gitignored; produced by <code>devlog-viewer</code> — Linux CI smoke uploads <code>hero.png</code> / <code>hero.gif</code> artifacts) or attach to GitHub Release <code>v0.1.0</code>.</li>
 </ul></li>
 </ul>
 
@@ -282,14 +286,21 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>Tier 0:</b> flat devlog captures (required gate).</li>
-<li><b>Tier 1 (stretch):</b> minimal <code>atomic-glyph-gallery</code> Quest app loads <code>devlog/quest/*.glb</code> — optional for <code>v0.1.0</code>, required before <code>v0.5.0</code> if not done here.</li>
-<li>Document <code>adb push</code> + sideload steps in <code>docs/QUEST_TESTING.md</code> § tier 1.</li>
+<li>[x] <b>Tier 0:</b> flat devlog captures (required gate) — <code>devlog-viewer</code> + <code>docs/devlog/CAPTURE.md</code>.</li>
+<li>[ ] <b>Tier 1 (stretch):</b> minimal <code>atomic-glyph-gallery</code> Quest app loads <code>devlog/quest/*.glb</code> — <b>skipped for v0.1.0</b> (product decision); target before <code>v0.5.0</code> if not done in 0.1.</li>
+<li>[ ] Document full <code>adb push</code> + sideload steps in <code>docs/QUEST_TESTING.md</code> § tier 1 (stub placeholder only; completes with tier 1 APK).</li>
 </ul>
 
 </details>
 
-<p><b>Gate:</b> CLI produces 10+ sample glyphs; <b>publishable PNG + GIF</b> in <code>devlog/out/</code>; <code>atomic-mcp</code> answers <code>generate_glyph</code>; tag <code>v0.1.0</code>.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] CLI / batch produces 10+ sample glyphs (<code>devlog/samples/glyph_manifest.json</code> — 10 hero + 7 coverage).</li>
+<li>[x] Publishable PNG + GIF via <code>devlog-viewer</code> (CI smoke; artifacts <code>devlog-out</code>).</li>
+<li>[x] <code>atomic-mcp</code> answers <code>generate_glyph</code> / <code>generate_glyph_batch</code> / <code>list_tools</code>.</li>
+<li>[x] CI green on <code>master</code> (forma batch + devlog capture on Linux).</li>
+<li>[ ] Git tag <code>v0.1.0</code>.</li>
+</ul>
 
 </details>
 </blockquote>
@@ -954,4 +965,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: plan authored at repo pre-alpha; checkbox states start empty until implementation begins.</i>
+<i>Last updated: Phase 0.0 task checkboxes verified complete; Phase 0.1 complete except <code>glyph_ref</code> (0.2), Quest tier 1 stretch, and <code>v0.1.0</code> git tag.</i>

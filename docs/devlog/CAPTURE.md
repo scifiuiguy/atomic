@@ -2,6 +2,8 @@
 
 Outputs go to **`devlog/out/`** (gitignored). CI uploads them as workflow artifacts.
 
+**One command (Windows):** from repo root, run `devlog\capture-devlog.bat` (optional env `FFMPEG` if not at `F:\ffmpeg\bin\ffmpeg.exe` or on `PATH`).
+
 ## Prerequisites
 
 - Built **forma** CLI (`tools/forma/target/release/forma`)
@@ -22,13 +24,15 @@ cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_man
 cargo run -p devlog-viewer --release -- --ffmpeg F:\ffmpeg\bin\ffmpeg.exe
 ```
 
-Produces:
+Produces (camera auto-fits the cluster; default `--zoom 1.35` favors readable facet detail):
 
 | File | Use |
 |------|-----|
 | `devlog/out/hero.png` | Social still / README candidate |
 | `devlog/out/hero.gif` | Short orbit loop (≤15 MB — tune `-frames` / scale in devlog-viewer if needed) |
 | `devlog/out/frames/` | PNG sequence |
+
+Tighter still: add `--zoom 1.8` (or higher). Wider overview: `--zoom 1.0`.
 
 ## Composition notes
 

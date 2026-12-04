@@ -2,24 +2,48 @@ use crate::glb_mesh::GlbMesh;
 use anyhow::{Context, Result};
 use std::path::Path;
 
+/// Vertical field of view (radians); slightly narrow for a tighter product shot.
+const FOV_Y: f32 = 0.72;
+
 pub fn render_cluster(
     meshes: &[(&GlbMesh, [f32; 3])],
     width: u32,
     height: u32,
     yaw: f32,
+    zoom: f32,
 ) -> Vec<u8> {
     let w = width as usize;
     let h = height as usize;
     let mut color = vec![0u8; w * h * 4];
     let mut depth = vec![f32::INFINITY; w * h];
 
+    let (center, radius) = cluster_bounding_sphere(meshes);
+    let aspect = width as f32 / height as f32;
+    let zoom = zoom.clamp(0.5, 3.0);
+    let dist = camera_distance(radius, aspect, FOV_Y, 1.08) / zoom;
+
     let (sy, cy) = yaw.sin_cos();
-    let eye = [sy * 2.2, 0.35, cy * 2.2];
-    let target = [0.0, 0.0, 0.0];
+    let eye = [
+        center[0] + sy * dist,
+        center[1] + radius * 0.85,
+        center[2] + cy * dist,
+    ];
+    let target = center;
     let up = [0.0, 1.0, 0.0];
 
     for (mesh, offset) in meshes {
-        draw_mesh(&mut color, &mut depth, mesh, *offset, eye, target, up, w, h);
+        draw_mesh(
+            &mut color,
+            &mut depth,
+            mesh,
+            *offset,
+            eye,
+            target,
+            up,
+            FOV_Y,
+            w,
+            h,
+        );
     }
 
   // Dark gradient background
@@ -39,6 +63,45 @@ pub fn render_cluster(
     color
 }
 
+fn cluster_bounding_sphere(meshes: &[(&GlbMesh, [f32; 3])]) -> ([f32; 3], f32) {
+    let mut min = [f32::MAX; 3];
+    let mut max = [f32::MIN; 3];
+    for (mesh, offset) in meshes {
+        for p in &mesh.positions {
+            for i in 0..3 {
+                let v = p[i] + offset[i];
+                min[i] = min[i].min(v);
+                max[i] = max[i].max(v);
+            }
+        }
+    }
+    let center = [
+        0.5 * (min[0] + max[0]),
+        0.5 * (min[1] + max[1]),
+        0.5 * (min[2] + max[2]),
+    ];
+    let mut radius = 0.0f32;
+    for (mesh, offset) in meshes {
+        for p in &mesh.positions {
+            let q = [p[0] + offset[0], p[1] + offset[1], p[2] + offset[2]];
+            let d = ((q[0] - center[0]).powi(2)
+                + (q[1] - center[1]).powi(2)
+                + (q[2] - center[2]).powi(2))
+            .sqrt();
+            radius = radius.max(d);
+        }
+    }
+    (center, radius.max(1e-4))
+}
+
+fn camera_distance(radius: f32, aspect: f32, fovy: f32, padding: f32) -> f32 {
+    let half_y = fovy / 2.0;
+    let half_x = (half_y.tan() * aspect).atan();
+    let dist_y = radius / half_y.tan();
+    let dist_x = radius / half_x.tan();
+    dist_x.max(dist_y) * padding
+}
+
 fn draw_mesh(
     color: &mut [u8],
     depth: &mut [f32],
@@ -47,12 +110,14 @@ fn draw_mesh(
     eye: [f32; 3],
     target: [f32; 3],
     up: [f32; 3],
+    fovy: f32,
     w: usize,
     h: usize,
 ) {
     let view = look_at(eye, target, up);
     let aspect = w as f32 / h as f32;
-    let proj = perspective(0.9, aspect, 0.05, 20.0);
+    let far = (eye[0] - target[0]).hypot(eye[2] - target[2]).max(eye[1] - target[1]) + 2.0;
+    let proj = perspective(fovy, aspect, 0.02, far.max(5.0));
     let light = normalize([0.4, 0.8, 0.3]);
 
     for tri in mesh.indices.chunks(3) {
