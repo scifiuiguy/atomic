@@ -21,7 +21,7 @@
         "node_id": { "type": "string" },
         "symbol_id": { "type": "string" },
         "glyph_ref": { "$ref": "#/$defs/glyph_ref" },
-        "instance_frame": { "const": "housing_v1" },
+        "instance_frame": { "const": "hull_v1" },
         "port_manifest": { "type": "array", "items": { "$ref": "#/$defs/port" } },
         "host_binding": {
           "type": "object",

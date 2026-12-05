@@ -124,7 +124,7 @@ pub fn example_graph() -> VplGraph {
                 node_id: "wheel".to_string(),
                 symbol_id: "WheelSuspensionController".to_string(),
                 glyph_ref: wheel_glyph,
-                instance_frame: INSTANCE_FRAME_HOUSING_V1.to_string(),
+                instance_frame: INSTANCE_FRAME_HULL_V1.to_string(),
                 port_manifest: wheel_ports,
                 host_binding: Some(HostBinding {
                     binding_id: "primary_wheel".to_string(),
@@ -138,7 +138,7 @@ pub fn example_graph() -> VplGraph {
                 node_id: "controller".to_string(),
                 symbol_id: "VehiclePhysicsFacade".to_string(),
                 glyph_ref: ctrl_glyph,
-                instance_frame: INSTANCE_FRAME_HOUSING_V1.to_string(),
+                instance_frame: INSTANCE_FRAME_HULL_V1.to_string(),
                 port_manifest: ctrl_ports,
                 host_binding: None,
                 ir: None,

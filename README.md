@@ -10,9 +10,6 @@ Where 2D node graphs force you to zoom in on rectangles to read text labels, Ato
 
 **[3OS](https://github.com/scifiuiguy/3OS)** supplies volumetric **selection and manipulation** for VPL nodes (pinch, drag, multi-select, telekinesis, voodoo volumes, and the rest of the OS interaction model). In most workflows, **agents**—not manual placement—will arrange node graphs into clusters and matrices tuned for adjacency and live execution visualization. Direct hand-editing remains supported wherever precision or pedagogy demands it.
 
-<blockquote>
-<p><b>Note on early design material:</b> Collapsible sections below include <b>placeholder</b> architecture and headings to refine <b>one section at a time</b> as phases in <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a> land.</p>
-</blockquote>
 
 <hr style="border: 1px solid gray;">
 
@@ -30,7 +27,7 @@ Atomic is a <b>Turing-complete 3D VPL</b> intended for cross-app spatial logic: 
 
 Programs are <b>spatial graphs</b> (<code>.3vpl</code>) bound to real-world context via lightweight project manifests (<code>.3vplproj</code>). A universal intermediate representation can transpile to host-native scripts where deep DCC APIs demand it, while standalone spatial logic can target portable runtimes where that is a better fit.
 
-Nodes are meant to be <b>legible at a distance</b>: each <b>class</b> has its own <b>semi-transparent origami-like glyph</b>; each <b>instance</b> wraps that core in shared <b>halo housing</b> (inputs on top, outputs on bottom) so wiring does not depend on per-class mesh shape. Class names and types stay in the metadata layer until focus.
+Nodes are meant to be <b>legible at a distance</b>: each <b>class</b> has its own <b>semi-transparent origami-like glyph</b>; each <b>instance</b> places that core inside a shared <b>hull</b>—the same open-frame chrome on every node, with <b>inputs on top</b> and <b>outputs on bottom</b>—so wiring never depends on per-class mesh shape. Class names and types stay in the metadata layer until focus. See <b>The instance hull</b> under Architecture.
 
 Full visual contract: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a> (Phase 0.2 on-disk fields).
 
@@ -135,7 +132,7 @@ Portable <b>WebAssembly</b> is one candidate backend for <b>heavy spatial math, 
 Sketched pipeline when a user selects an object in a DCC app via 3OS and attaches behavior:
 
 1. <b>Context capture</b> — Bridge plugin records VM id, application, file URI, scene path / native handles.
-2. <b>Spatial VPL launch</b> — Volume manager opens the Atomic editor with an <b>instance</b> for the bound object: class origami core plus <b>top/bottom halo</b> ports for properties, methods, and execution flow (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
+2. <b>Spatial VPL launch</b> — Volume manager opens the Atomic editor with an <b>instance</b> for the bound object: class origami core inside the standard <b>hull</b>, with <b>halos</b> on the top and bottom poles for properties, methods, and execution flow (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
 3. <b>Dual-mode authoring</b> — Native dialect nodes <i>or</i> universal low-verbosity spatial nodes backed by IR.
 4. <b>Hot-reload &amp; telemetry</b> — Transpiled scripts push to the Windows <b>3OS agent</b>; execution pulses, stack frames, and memory stats stream back into the VPL viewport.
 
@@ -187,23 +184,27 @@ See <a href="docs/BUILD.md">BUILD.md</a>, <a href="docs/AGENT_MCP.md">AGENT_MCP.
 
 <blockquote>
 <details>
-<summary><b>🔌 Instance housing, halos, and ports</b></summary>
+<summary><b>🔌 The instance hull (<code>hull_v1</code>), halos, and ports</b></summary>
 <hr style="border: 1px solid gray;">
 
-Class shapes vary too much for a single “pin equator” on the mesh. Atomic separates <b>type art</b> from <b>instance chrome</b>:
+<p><b>What is a hull?</b> In Atomic, a <b>hull</b> is the <b>shared instance frame</b> around a node’s class glyph—not part of the class mesh, and identical in layout for every instance. It is an <b>open cylinder</b> (no sidewalls): the origami <b>core</b> sits on the axis like a power source, while all wiring attaches to the <b>top pole</b> (inputs) and <b>bottom pole</b> (outputs). That separation exists because class shapes are too different for a single “pin equator” on each origami mesh.</p>
+
+<p>On disk, each node declares which hull rig it uses via <code>instance_frame</code>. Phase <b>0.2</b> defines one variant: <code>hull_v1</code> (see <code>devlog/samples/example.3vpl</code>). Future hull versions could change ring rules or spacing without breaking stable <code>port_id</code>s inside a version.</p>
+
+<p><b>Halos</b> are the concentric port rings on each pole of the hull—plus a <b>center exec hub</b> for control flow—not the hull itself. Atomic separates <b>type art</b> (core) from <b>instance chrome</b> (hull + halos):</p>
 
 <ul>
 <li><b>Class core</b> — unique origami glyph per <code>symbol_id</code> (<code>glyph_ref</code>).</li>
-<li><b>Instance frame</b> — open cylinder (no sidewalls); <b>inputs on top</b>, <b>outputs on bottom</b>.</li>
-<li><b>Top / bottom poles</b> — two concentric <b>halos</b> (slight vertical offset for side readability) plus a <b>center exec hub</b> on each pole.</li>
+<li><b>Hull</b> — top/bottom poles only; flow convention is <b>in from the top</b>, <b>out from the bottom</b>.</li>
+<li><b>Top / bottom halos</b> — two concentric rings per pole (slight vertical offset for side readability) and a center exec hub.</li>
 <li><b>Outer rings</b> — property <b>setters</b> in (top only); official <b>returns</b> and getters out (bottom).</li>
 <li><b>Inner rings</b> — one top port per <b>method invocation</b> (call site), not per method; bottom inner for <b>side effects</b> / callbacks / external refs; bottom outer pairs 1:1 with returns.</li>
 <li><b>Invocation ports</b> — five callers to the same setter ⇒ five top outer ports on the callee instance (see parking lot if halos overcrowd).</li>
 </ul>
 
-<b>Focus LOD</b> expands the housing, <b>cross-sections</b> the core (shader clip + interior backfaces), and on each halo shows splines plus <b>superimposed remote endpoints</b>. Picking a remote proxy <b>jumps focus</b> like IDE Step forward / back / into.
+<b>Focus LOD</b> expands the hull, <b>cross-sections</b> the core (shader clip + interior backfaces), and on each halo shows splines plus <b>superimposed remote endpoints</b>. Picking a remote proxy <b>jumps focus</b> like IDE Step forward / back / into.
 
-Normative spec: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a>. <code>.3vpl</code> <code>port_manifest</code> and edges land in Phase <b>0.2</b>; realtime rendering and 3OS picks in Phase <b>0.5+</b>.
+Normative spec: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a>. <code>.3vpl</code> <code>port_manifest</code> and edges ship in <b>0.2</b>; hull/halo rendering and 3OS picks in <b>0.5+</b>.
 
 </details>
 </blockquote>
@@ -373,7 +374,7 @@ Agents propose layouts after edits and may invoke the <b>forma-backed glyph skil
 <summary><b>🔍 Execution visualization in the field</b></summary>
 <hr style="border: 1px solid gray;">
 
-Connectors and nodes should <b>pulse</b> with runtime activity so developers diagnose flows without reading text at microscope zoom—execution-as-MRI metaphor from 3OS’s VPL narrative. Execution ties to the **center exec hubs** on instance halos; data edges use ring ports (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
+Connectors and nodes should <b>pulse</b> with runtime activity so developers diagnose flows without reading text at microscope zoom—execution-as-MRI metaphor from 3OS’s VPL narrative. Execution ties to the **center exec hubs** on each pole of the hull; data edges use halo ring ports (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
 
 When a <b>method invocation</b> runs, the callee <b>glyph glows</b> and a <b>line renderer</b> highlights active paths from that invocation’s <b>top inner</b> input to each wired output on the bottom — <b>outer</b> halo for official returns and/or <b>inner</b> halo for side-effect outputs (one highlight per connected port, same frame batch as telemetry).
 
@@ -529,4 +530,3 @@ On the <b>laptop prototype</b>, expect day-to-day iteration inside the <b>volume
 
 <hr style="border: 1px solid gray;">
 
-<i>Atomic and 3OS are part of the same spatial-computing trajectory; this README will shrink placeholders and grow teeth as each section is reviewed.</i>

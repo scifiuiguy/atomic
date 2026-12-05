@@ -58,10 +58,10 @@ fn validate_node(node: &VplNode) -> Result<()> {
     if node.symbol_id.is_empty() {
         return Err(err(format!("node {} missing symbol_id", node.node_id)));
     }
-    if node.instance_frame != INSTANCE_FRAME_HOUSING_V1 {
+    if node.instance_frame != INSTANCE_FRAME_HULL_V1 {
         return Err(err(format!(
             "node {} instance_frame must be {}",
-            node.node_id, INSTANCE_FRAME_HOUSING_V1
+            node.node_id, INSTANCE_FRAME_HULL_V1
         )));
     }
     if node.glyph_ref.cache_key.is_empty() || node.glyph_ref.glb.is_empty() {

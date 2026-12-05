@@ -324,7 +324,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <ul>
 <li>[x] JSON Schema <code>schemas/3vpl.schema.json</code>: UTF-8 JSON in v0.2.0; reserve binary variant in schema, no encoder yet.</li>
 <li>[x] <code>graph_version</code> semver (e.g. <code>0.2.0</code>); <code>nodes[]</code>, <code>edges[]</code>, optional dialect/layout metadata.</li>
-<li>[x] Node: <code>node_id</code>, <code>symbol_id</code>, <code>glyph_ref</code> (<code>cache_key</code> + relative <code>glb</code> / optional <code>glyph</code> paths), <code>instance_frame</code> = <code>housing_v1</code>, <code>port_manifest[]</code>, optional <code>host_binding.binding_id</code>, optional empty <code>ir</code> stub.</li>
+<li>[x] Node: <code>node_id</code>, <code>symbol_id</code>, <code>glyph_ref</code> (<code>cache_key</code> + relative <code>glb</code> / optional <code>glyph</code> paths), <code>instance_frame</code> = <code>hull_v1</code>, <code>port_manifest[]</code>, optional <code>host_binding.binding_id</code>, optional empty <code>ir</code> stub.</li>
 <li>[x] <code>port_manifest</code>: <b>per-invocation</b> <code>port_id</code> (unique within node), <code>role</code>, validated <code>pole</code>/<code>ring</code>/<code>direction</code>, <code>type_ref</code> built-in enum, <code>member_id</code>, optional <code>paired_port_id</code> (invoke ↔ return). See <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
 <li>[x] Edges: <code>{ node_id, port_id }</code> endpoints; <code>edge_kind</code> <code>data</code> \| <code>exec</code>.</li>
 </ul></li>

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub const GRAPH_FORMAT_VERSION: &str = "0.2.0";
-pub const INSTANCE_FRAME_HOUSING_V1: &str = "housing_v1";
+pub const INSTANCE_FRAME_HULL_V1: &str = "hull_v1";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct VplGraph {
@@ -36,7 +36,7 @@ pub struct VplNode {
 }
 
 fn default_instance_frame() -> String {
-    INSTANCE_FRAME_HOUSING_V1.to_string()
+    INSTANCE_FRAME_HULL_V1.to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

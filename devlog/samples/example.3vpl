@@ -10,7 +10,7 @@
         "glb": ".atomic/cache/glyphs/d9/d971e6e6eada7028a5162181355f63cd5d88534f3e12be8a04dc34215877fd7c/glyph.glb",
         "glyph": ".atomic/cache/glyphs/d9/d971e6e6eada7028a5162181355f63cd5d88534f3e12be8a04dc34215877fd7c/glyph.3glyph"
       },
-      "instance_frame": "housing_v1",
+      "instance_frame": "hull_v1",
       "port_manifest": [
         {
           "port_id": "wheel_max_in_ctrl",
@@ -107,7 +107,7 @@
         "glb": ".atomic/cache/glyphs/82/827f48dac402539be7fd7b7b6fc4c1f37b2d9603582d4ee47c2959018fd88445/glyph.glb",
         "glyph": ".atomic/cache/glyphs/82/827f48dac402539be7fd7b7b6fc4c1f37b2d9603582d4ee47c2959018fd88445/glyph.3glyph"
       },
-      "instance_frame": "housing_v1",
+      "instance_frame": "hull_v1",
       "port_manifest": [
         {
           "port_id": "ctrl_torque_out",

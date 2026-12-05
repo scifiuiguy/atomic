@@ -21,7 +21,7 @@ Normative product contract for how **class types** and **class instances** appea
 
 ### Instance — open cylinder housing
 
-An **instance** of a class is visually distinct from the bare type: the origami core sits inside a shared **instance frame** (`instance_frame`: **`housing_v1`** for Phase 0.2):
+An **instance** of a class is visually distinct from the bare type: the origami core sits inside a shared **instance frame** (`instance_frame`: **`hull_v1`** for Phase 0.2):
 
 - **No sidewalls** (open cylinder) so splines and remote previews stay visible.
 - **Top pole** — all **inputs**.
@@ -146,7 +146,7 @@ Picking a **superimposed remote proxy** changes **graph focus** (Step forward / 
 | `node_id` | Stable instance id |
 | `symbol_id` | Class / type identity |
 | `glyph_ref` | `{ cache_key, glb, glyph? }` — Phase 0.1 cache (paths relative to cache root or repo) |
-| `instance_frame` | `housing_v1` |
+| `instance_frame` | `hull_v1` |
 | `port_manifest[]` | Invocation ports (see below) |
 | `host_binding` | Optional `{ binding_id }` → `.3vplproj` `target_bindings[]` when node crosses container/host boundary |
 | `ir` | Optional empty stub object until Phase 0.3 (`{}` or omitted) |
