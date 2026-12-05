@@ -374,7 +374,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <p><b>Gate:</b></p>
 <ul>
 <li>[x] <code>atomic validate</code> passes on sample <code>.3vpl</code> + <code>.3vplproj</code> with <code>port_manifest</code> consistent with <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
-<li>[ ] Round-trip tests green; tag <code>v0.2.0</code> (after CI on <code>main</code>).</li>
+<li>[x] Round-trip tests green; tag <code>v0.2.0</code>.</li>
 </ul>
 
 </details>
