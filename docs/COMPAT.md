@@ -2,6 +2,13 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
+## v0.2.0 (Phase 0.2)
+
+| Component | Notes |
+|-----------|--------|
+| `.3vpl` / `.3vplproj` | JSON on disk; `graph_version` **0.2.0**; `atomic validate` / `validate_project` MCP |
+| `glyph_ref` | `cache_key` + paths under `.atomic/cache/glyphs/` (Phase 0.1 cache) |
+
 ## v0.1.0 (Phase 0.1)
 
 | Dependency | Pin | Built in this release? |

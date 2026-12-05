@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atomic.local/schemas/3vpl.schema.json",
+  "title": "Atomic VPL graph (.3vpl)",
+  "description": "UTF-8 JSON graph format v0.2.0. Binary .3vpl reserved for a future release.",
+  "type": "object",
+  "required": ["graph_version", "id", "nodes", "edges"],
+  "properties": {
+    "graph_version": { "type": "string" },
+    "id": { "type": "string" },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "dialect": { "type": "string" },
+    "metadata": { "type": "object" }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["node_id", "symbol_id", "glyph_ref", "instance_frame", "port_manifest"],
+      "properties": {
+        "node_id": { "type": "string" },
+        "symbol_id": { "type": "string" },
+        "glyph_ref": { "$ref": "#/$defs/glyph_ref" },
+        "instance_frame": { "const": "housing_v1" },
+        "port_manifest": { "type": "array", "items": { "$ref": "#/$defs/port" } },
+        "host_binding": {
+          "type": "object",
+          "required": ["binding_id"],
+          "properties": { "binding_id": { "type": "string" } }
+        },
+        "ir": { "type": "object" },
+        "layout_hint": {
+          "type": "object",
+          "properties": {
+            "position": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        }
+      }
+    },
+    "glyph_ref": {
+      "type": "object",
+      "required": ["cache_key", "glb"],
+      "properties": {
+        "cache_key": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "glb": { "type": "string" },
+        "glyph": { "type": "string" }
+      }
+    },
+    "port": {
+      "type": "object",
+      "required": [
+        "port_id",
+        "role",
+        "pole",
+        "ring",
+        "direction",
+        "type_ref",
+        "member_id"
+      ],
+      "properties": {
+        "port_id": { "type": "string" },
+        "role": {
+          "enum": [
+            "property_set_in",
+            "property_get_out",
+            "method_invoke_in",
+            "method_return_out",
+            "method_side_out",
+            "exec_in",
+            "exec_out"
+          ]
+        },
+        "pole": { "enum": ["top", "bottom"] },
+        "ring": { "enum": ["outer", "inner", "center"] },
+        "direction": { "enum": ["in", "out"] },
+        "type_ref": {
+          "enum": ["bool", "i32", "f32", "string", "object", "void", "exec"]
+        },
+        "member_id": { "type": "string" },
+        "paired_port_id": { "type": "string" },
+        "invoke_port_id": { "type": "string" }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": ["node_id", "port_id"],
+      "properties": {
+        "node_id": { "type": "string" },
+        "port_id": { "type": "string" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "edge_kind"],
+      "properties": {
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" },
+        "edge_kind": { "enum": ["data", "exec"] }
+      }
+    }
+  }
+}

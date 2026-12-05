@@ -1,0 +1,19 @@
+{
+  "name": "validate_project",
+  "description": "Validate a .3vplproj and its linked .3vpl graph (port rules, bindings, optional glyph cache paths).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_path": {
+        "type": "string",
+        "description": "Path to example.3vplproj or other project manifest."
+      },
+      "check_glyphs": {
+        "type": "boolean",
+        "default": true,
+        "description": "When false, skip .atomic/cache glyph file existence checks."
+      }
+    },
+    "required": ["project_path"]
+  }
+}

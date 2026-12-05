@@ -1,0 +1,22 @@
+{
+  "project_version": "1.0",
+  "vpl_graph_file": "example.3vpl",
+  "language_mode": "universal_ir",
+  "target_bindings": [
+    {
+      "binding_id": "primary_wheel",
+      "host_vm": "WinVM_02",
+      "application": {
+        "name": "Blender",
+        "version": "4.3",
+        "transpile_target": "python_bpy"
+      },
+      "asset_context": {
+        "file_uri": "smb://nas/projects/rover/rover_main.blend",
+        "scene_graph_path": "/Collection/Drivetrain/Wheel_FL",
+        "fallback_guid": "a8f9-44c2-910b",
+        "native_subpart_token": ""
+      }
+    }
+  ]
+}

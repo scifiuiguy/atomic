@@ -31,6 +31,17 @@ cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_man
 cargo run -p devlog-viewer --release
 ```
 
+### Phase 0.2 graph files
+
+```powershell
+cargo build --release -p atomic-cli
+cargo run -p atomic-cli --release -- validate --project devlog/samples/example.3vplproj
+cargo run -p atomic-cli --release -- init --dir ./mygraph
+cargo run -p atomic-cli --release -- init --dir devlog/samples --devlog-example
+```
+
+Schemas: [`schemas/3vpl.schema.json`](../schemas/3vpl.schema.json), [`schemas/3vplproj.schema.json`](../schemas/3vplproj.schema.json).
+
 ## Quick start (Windows)
 
 ```powershell
@@ -45,7 +56,7 @@ ctest --test-dir build -C Release
 
 | Path | Purpose |
 |------|---------|
-| `crates/` | `atomic-version`, `atomic-glyphs`, `atomic-glyph`, `atomic-mcp`, `devlog-viewer` |
+| `crates/` | `atomic-version`, `atomic-glyphs`, `atomic-graph`, `atomic-glyph`, `atomic-cli`, `atomic-mcp`, `devlog-viewer` |
 | `include/`, `src/` | C++ editor / 3OS embedding |
 | `cmake/` | Future extras (3OS fetch, install rules) |
 | `third_party/3OS` | Git submodule — documented in `COMPAT.md`; **not built** until Phase 0.7 |

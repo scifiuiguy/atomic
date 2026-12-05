@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atomic.local/schemas/3vplproj.schema.json",
+  "title": "Atomic VPL project (.3vplproj)",
+  "type": "object",
+  "required": ["project_version", "vpl_graph_file"],
+  "properties": {
+    "project_version": { "type": "string" },
+    "vpl_graph_file": { "type": "string" },
+    "language_mode": { "type": "string" },
+    "target_bindings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/target_binding" }
+    }
+  },
+  "$defs": {
+    "target_binding": {
+      "type": "object",
+      "required": ["binding_id"],
+      "properties": {
+        "binding_id": { "type": "string" },
+        "host_vm": { "type": "string" },
+        "application": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "version": { "type": "string" },
+            "transpile_target": { "type": "string" }
+          }
+        },
+        "asset_context": {
+          "type": "object",
+          "properties": {
+            "file_uri": { "type": "string" },
+            "scene_graph_path": { "type": "string" },
+            "fallback_guid": { "type": "string" },
+            "native_subpart_token": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

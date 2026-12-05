@@ -252,7 +252,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[x] <b>Task 1.3: Glyph cache</b>
 <ul>
 <li>[x] Content-addressed cache <code>~/.atomic/glyphs/</code> or repo <code>.atomic/cache/</code> keyed by <code>symbol_id</code> + style hash.</li>
-<li>[ ] Wire cache entries into <code>.3vpl</code> <code>glyph_ref</code> in Phase 0.2 (not a blocker for devlog).</li>
+<li>[x] Wire cache entries into <code>.3vpl</code> <code>glyph_ref</code> in Phase 0.2 (not a blocker for devlog).</li>
 </ul></li>
 <li>[x] <b>Task 1.4: <code>atomic-mcp</code> (glyph tools only)</b>
 <ul>
@@ -320,30 +320,30 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[x] <code>docs/NODE_VISUAL_MODEL.md</code> — class origami core vs instance frame; top-in / bottom-out; outer property / inner method rings; exec hubs; focus LOD + debugger navigation semantics.</li>
 <li>[x] README Architecture + Control Basics cross-links to the doc.</li>
 </ul></li>
-<li>[ ] <b>Task 2.1: <code>.3vpl</code> schema</b>
+<li>[x] <b>Task 2.1: <code>.3vpl</code> schema</b>
 <ul>
-<li>[ ] JSON Schema <code>schemas/3vpl.schema.json</code>: UTF-8 JSON in v0.2.0; reserve binary variant in schema, no encoder yet.</li>
-<li>[ ] <code>graph_version</code> semver (e.g. <code>0.2.0</code>); <code>nodes[]</code>, <code>edges[]</code>, optional dialect/layout metadata.</li>
-<li>[ ] Node: <code>node_id</code>, <code>symbol_id</code>, <code>glyph_ref</code> (<code>cache_key</code> + relative <code>glb</code> / optional <code>glyph</code> paths), <code>instance_frame</code> = <code>housing_v1</code>, <code>port_manifest[]</code>, optional <code>host_binding.binding_id</code>, optional empty <code>ir</code> stub.</li>
-<li>[ ] <code>port_manifest</code>: <b>per-invocation</b> <code>port_id</code> (unique within node), <code>role</code>, validated <code>pole</code>/<code>ring</code>/<code>direction</code>, <code>type_ref</code> built-in enum, <code>member_id</code>, optional <code>paired_port_id</code> (invoke ↔ return). See <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
-<li>[ ] Edges: <code>{ node_id, port_id }</code> endpoints; <code>edge_kind</code> <code>data</code> \| <code>exec</code>.</li>
+<li>[x] JSON Schema <code>schemas/3vpl.schema.json</code>: UTF-8 JSON in v0.2.0; reserve binary variant in schema, no encoder yet.</li>
+<li>[x] <code>graph_version</code> semver (e.g. <code>0.2.0</code>); <code>nodes[]</code>, <code>edges[]</code>, optional dialect/layout metadata.</li>
+<li>[x] Node: <code>node_id</code>, <code>symbol_id</code>, <code>glyph_ref</code> (<code>cache_key</code> + relative <code>glb</code> / optional <code>glyph</code> paths), <code>instance_frame</code> = <code>housing_v1</code>, <code>port_manifest[]</code>, optional <code>host_binding.binding_id</code>, optional empty <code>ir</code> stub.</li>
+<li>[x] <code>port_manifest</code>: <b>per-invocation</b> <code>port_id</code> (unique within node), <code>role</code>, validated <code>pole</code>/<code>ring</code>/<code>direction</code>, <code>type_ref</code> built-in enum, <code>member_id</code>, optional <code>paired_port_id</code> (invoke ↔ return). See <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
+<li>[x] Edges: <code>{ node_id, port_id }</code> endpoints; <code>edge_kind</code> <code>data</code> \| <code>exec</code>.</li>
 </ul></li>
-<li>[ ] <b>Task 2.2: <code>.3vplproj</code> schema</b>
+<li>[x] <b>Task 2.2: <code>.3vplproj</code> schema</b>
 <ul>
-<li>[ ] Freeze README sketch + <b>minimal</b> proj ( <code>project_version</code>, <code>vpl_graph_file</code> only) in <code>schemas/3vplproj.schema.json</code>.</li>
-<li>[ ] Optional <code>language_mode</code>, <code>target_bindings[]</code> when graph crosses container → host/DCC.</li>
+<li>[x] Freeze README sketch + <b>minimal</b> proj ( <code>project_version</code>, <code>vpl_graph_file</code> only) in <code>schemas/3vplproj.schema.json</code>.</li>
+<li>[x] Optional <code>language_mode</code>, <code>target_bindings[]</code> when graph crosses container → host/DCC.</li>
 </ul></li>
-<li>[ ] <b>Task 2.3: Tooling</b>
+<li>[x] <b>Task 2.3: Tooling</b>
 <ul>
-<li>[ ] Crate <code>atomic-cli</code> binary <code>atomic</code>: <code>validate</code> (per-file + <b>project mode</b>), <code>init</code>.</li>
-<li>[ ] Validate enforces halo rules, dangling edges, <code>paired_port_id</code> integrity; parallel multi-file validate (thread pool).</li>
-<li>[ ] Project mode: load <code>.3vplproj</code> → linked <code>.3vpl</code> → optional <code>binding_id</code> / <code>glyph_ref</code> path checks.</li>
-<li>[ ] <code>atomic-mcp</code> <code>validate_project</code> — same as project mode.</li>
-<li>[ ] Round-trip tests: load → mutate → save → structural equality (<code>serde_json</code> only; no simdjson).</li>
+<li>[x] Crate <code>atomic-cli</code> binary <code>atomic</code>: <code>validate</code> (per-file + <b>project mode</b>), <code>init</code>.</li>
+<li>[x] Validate enforces halo rules, dangling edges, <code>paired_port_id</code> integrity; parallel multi-file validate (thread pool).</li>
+<li>[x] Project mode: load <code>.3vplproj</code> → linked <code>.3vpl</code> → optional <code>binding_id</code> / <code>glyph_ref</code> path checks.</li>
+<li>[x] <code>atomic-mcp</code> <code>validate_project</code> — same as project mode.</li>
+<li>[x] Round-trip tests: load → mutate → save → structural equality (<code>serde_json</code> only; no simdjson).</li>
 </ul></li>
-<li>[ ] <b>Task 2.4: Sample project</b>
+<li>[x] <b>Task 2.4: Sample project</b>
 <ul>
-<li>[ ] <code>devlog/samples/example.3vplproj</code> + <code>example.3vpl</code> — two instances, invocation ports (incl. duplicate setter call sites), paired method return, side-effect inner-bottom port, <code>glyph_ref</code> from Phase 0.1 manifest.</li>
+<li>[x] <code>devlog/samples/example.3vplproj</code> + <code>example.3vpl</code> — two instances, invocation ports (incl. duplicate setter call sites), paired method return, side-effect inner-bottom port, <code>glyph_ref</code> from Phase 0.1 manifest.</li>
 </ul></li>
 </ul>
 
@@ -373,8 +373,8 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <p><b>Gate:</b></p>
 <ul>
-<li>[ ] <code>atomic validate</code> passes on sample <code>.3vpl</code> + <code>.3vplproj</code> with <code>port_manifest</code> consistent with <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
-<li>[ ] Round-trip tests green; tag <code>v0.2.0</code>.</li>
+<li>[x] <code>atomic validate</code> passes on sample <code>.3vpl</code> + <code>.3vplproj</code> with <code>port_manifest</code> consistent with <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
+<li>[ ] Round-trip tests green; tag <code>v0.2.0</code> (after CI on <code>main</code>).</li>
 </ul>
 
 </details>
@@ -983,4 +983,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: Phase 0.0 task checkboxes verified complete; Phase 0.1 complete except <code>glyph_ref</code> (0.2), Quest tier 1 stretch, and <code>v0.1.0</code> git tag.</i>
+<i>Last updated: Phase 0.2 implemented (<code>v0.2.0</code>); gate tag pending CI; Phase 0.1 Quest tier 1 stretch optional.</i>

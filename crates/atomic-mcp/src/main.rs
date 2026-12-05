@@ -5,8 +5,9 @@ use atomic_glyphs::{
     generate_glyph, resolve_forma_bin, GlyphCache, GlyphManifest, GlyphStyle, CachePaths,
     DEFAULT_BATCH_CONCURRENCY,
 };
+use atomic_graph::{validate_project, ValidateOptions};
 use serde_json::{json, Value};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread;
@@ -128,6 +129,18 @@ fn tool_definitions() -> Vec<Value> {
             "description": "List Atomic MCP tools (alias for tools/list).",
             "inputSchema": { "type": "object", "properties": {} }
         }),
+        json!({
+            "name": "validate_project",
+            "description": "Validate a .3vplproj and its linked .3vpl (project mode).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "project_path": { "type": "string" },
+                    "check_glyphs": { "type": "boolean", "default": true }
+                },
+                "required": ["project_path"]
+            }
+        }),
     ]
 }
 
@@ -214,6 +227,29 @@ fn tool_call(name: &str, args: Value) -> Result<Value> {
                 "content": [{
                     "type": "text",
                     "text": serde_json::to_string(&json!({ "generated": keys.len(), "cache_keys": keys }))?
+                }]
+            }))
+        }
+        "validate_project" => {
+            let path = args
+                .get("project_path")
+                .and_then(|p| p.as_str())
+                .context("project_path")?;
+            let check_glyphs = args
+                .get("check_glyphs")
+                .and_then(|b| b.as_bool())
+                .unwrap_or(true);
+            validate_project(
+                PathBuf::from(path).as_path(),
+                &ValidateOptions {
+                    check_glyph_paths: check_glyphs,
+                },
+            )
+            .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+            Ok(json!({
+                "content": [{
+                    "type": "text",
+                    "text": serde_json::to_string(&json!({ "status": "ok", "project_path": path }))?
                 }]
             }))
         }

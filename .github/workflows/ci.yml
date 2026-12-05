@@ -27,6 +27,9 @@ jobs:
       - name: Rust tests
         run: cargo test --workspace --verbose
 
+      - name: Validate example project (structure)
+        run: cargo run -p atomic-cli --release -- validate --project --no-check-glyphs devlog/samples/example.3vplproj
+
       - name: CMake configure
         run: cmake -S . -B build
 
@@ -62,6 +65,9 @@ jobs:
         env:
           FORMA_BIN: ${{ github.workspace }}/tools/forma/target/release/forma
         run: cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
+
+      - name: Validate devlog example project
+        run: cargo run -p atomic-cli --release -- validate --project devlog/samples/example.3vplproj
 
       - name: Devlog capture smoke
         env:

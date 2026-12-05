@@ -76,10 +76,10 @@ Just as <b>C++</b> became the de facto high-level language carried by <b>Visual 
 
 | Area | Status |
 |------|--------|
-| <b>This repository (root)</b> | Spec and toolchain <b>not started</b>; README placeholders only. |
+| <b>This repository (root)</b> | <b><code>v0.2.0</code></b>: <code>atomic-graph</code> + <code>atomic</code> CLI (<code>validate</code>, <code>init</code>), JSON <code>.3vpl</code> / <code>.3vplproj</code>, schemas, devlog sample graph; editor/IR still ahead (see <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN</a>). |
 | <b><code>legacy/</code></b> | Early Unity/MR prototype (~2020) migrated from the original repo; reference only. |
 | <b>3OS integration</b> | Planned; node manipulation defers to 3OS interaction primitives. |
-| <b>Glyph pipeline</b> | <b>First code milestone</b> (<code>v0.1.0</code>): <b><a href="https://github.com/wrong-nebula/forma">forma</a></b> + <code>atomic-glyph</code> + devlog PNG/GIF (see <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN</a> Phase 0.1). |
+| <b>Glyph pipeline</b> | <b><code>v0.1.0</code></b>: <b><a href="https://github.com/wrong-nebula/forma">forma</a></b> + <code>atomic-glyphs</code> + devlog PNG/GIF; sample nodes reference cached glyphs via <code>glyph_ref</code> (Phase 0.2). |
 | <b>Dev hardware</b> | Stripped-down laptop prototype now; Puget MVP server next; full <b>3OS Bay</b> edge stack later (see Getting Started). |
 
 
@@ -178,7 +178,7 @@ Atomic needs an <b>internal, lightweight glyph generator</b> so agents and the e
 <li><b>Caching</b> (hash of identifier + style token → mesh/material asset) keeps regeneration cheap across sessions.</li>
 </ul>
 
-See <a href="docs/BUILD.md">BUILD.md</a>, <a href="docs/AGENT_MCP.md">AGENT_MCP.md</a>, and Phase 0.1 in <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a> for the shipped forma subprocess and cache pipeline.
+See <a href="docs/BUILD.md">BUILD.md</a>, <a href="docs/AGENT_MCP.md">AGENT_MCP.md</a>, and Phases 0.1–0.2 in <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a> for forma, cache paths, and graph validation.
 
 </details>
 </blockquote>
