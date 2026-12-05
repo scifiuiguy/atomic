@@ -195,7 +195,10 @@ Class shapes vary too much for a single “pin equator” on the mesh. Atomic se
 <ul>
 <li><b>Class core</b> — unique origami glyph per <code>symbol_id</code> (<code>glyph_ref</code>).</li>
 <li><b>Instance frame</b> — open cylinder (no sidewalls); <b>inputs on top</b>, <b>outputs on bottom</b>.</li>
-<li><b>Top / bottom poles</b> — two concentric <b>halos</b> (outer: properties, inner: methods; slight vertical offset for side readability) plus a <b>center exec hub</b> on each pole.</li>
+<li><b>Top / bottom poles</b> — two concentric <b>halos</b> (slight vertical offset for side readability) plus a <b>center exec hub</b> on each pole.</li>
+<li><b>Outer rings</b> — property <b>setters</b> in (top only); official <b>returns</b> and getters out (bottom).</li>
+<li><b>Inner rings</b> — one top port per <b>method invocation</b> (call site), not per method; bottom inner for <b>side effects</b> / callbacks / external refs; bottom outer pairs 1:1 with returns.</li>
+<li><b>Invocation ports</b> — five callers to the same setter ⇒ five top outer ports on the callee instance (see parking lot if halos overcrowd).</li>
 </ul>
 
 <b>Focus LOD</b> expands the housing, <b>cross-sections</b> the core (shader clip + interior backfaces), and on each halo shows splines plus <b>superimposed remote endpoints</b>. Picking a remote proxy <b>jumps focus</b> like IDE Step forward / back / into.
@@ -228,9 +231,18 @@ The VPL viewport should show <b>frame-batched</b> execution feedback (pulses per
 <summary><b>📁 <code>.3vplproj</code> solution and context binding</b></summary>
 <hr style="border: 1px solid gray;">
 
-Mirror the Visual Studio <code>.sln</code> / <code>.csproj</code> pattern: a saved graph (<code>.3vpl</code>) ships beside a manifest that re-binds to the exact sub-part of an asset on a specific app and VM when reopened.
+Mirror the Visual Studio <code>.sln</code> / <code>.csproj</code> pattern: a manifest (<code>.3vplproj</code>) points at a graph (<code>.3vpl</code>). **Container-only** graphs may use a **minimal** proj (graph path only). When any node crosses into a **DCC VM / host PC**, the proj stores <code>target_bindings[]</code> and nodes optionally reference them via <code>host_binding.binding_id</code> so paths and handles restore on reopen.
 
-Example shape (from early sketches; field names subject to change):
+**Minimal** (no DCC boundary):
+
+```json
+{
+  "project_version": "1.0",
+  "vpl_graph_file": "example.3vpl"
+}
+```
+
+**Full binding** (README sketch — canonical for Phase 0.2 schema):
 
 ```json
 {
@@ -257,7 +269,7 @@ Example shape (from early sketches; field names subject to change):
 }
 ```
 
-<i>(Placeholder — schema versioning, multi-binding projects, secrets handling.)</i>
+Samples: <code>devlog/samples/</code>. Normative port rules: <a href="docs/NODE_VISUAL_MODEL.md">NODE_VISUAL_MODEL.md</a>.
 
 </details>
 </blockquote>
@@ -362,6 +374,8 @@ Agents propose layouts after edits and may invoke the <b>forma-backed glyph skil
 <hr style="border: 1px solid gray;">
 
 Connectors and nodes should <b>pulse</b> with runtime activity so developers diagnose flows without reading text at microscope zoom—execution-as-MRI metaphor from 3OS’s VPL narrative. Execution ties to the **center exec hubs** on instance halos; data edges use ring ports (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
+
+When a <b>method invocation</b> runs, the callee <b>glyph glows</b> and a <b>line renderer</b> highlights active paths from that invocation’s <b>top inner</b> input to each wired output on the bottom — <b>outer</b> halo for official returns and/or <b>inner</b> halo for side-effect outputs (one highlight per connected port, same frame batch as telemetry).
 
 Telemetry arrives from host agents and WASM runtimes (see Architecture).
 

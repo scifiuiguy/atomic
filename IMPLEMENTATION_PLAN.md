@@ -322,27 +322,28 @@ All items must pass on the <b>prototype hardware</b> target:
 </ul></li>
 <li>[ ] <b>Task 2.1: <code>.3vpl</code> schema</b>
 <ul>
-<li>[ ] JSON Schema in <code>schemas/3vpl.schema.json</code>: graph <code>id</code>, <code>graph_version</code>, nodes, edges, dialect hints, layout hints, metadata.</li>
-<li>[ ] Node record: <code>symbol_id</code>, <code>glyph_ref</code>, <code>instance_frame</code> (housing rig version), <code>port_manifest[]</code>, <code>host_binding</code>, IR payload pointer.</li>
-<li>[ ] <code>port_manifest</code> entry: <code>port_id</code>, <code>kind</code> (<code>property</code> \| <code>method</code> \| <code>exec</code>), <code>pole</code> (<code>top</code> \| <code>bottom</code>), <code>ring</code> (<code>outer</code> \| <code>inner</code> \| <code>center</code>), <code>direction</code> (<code>in</code> \| <code>out</code>), <code>type_ref</code>, optional <code>member_id</code> (host API / IR symbol).</li>
-<li>[ ] Edge record: <code>from</code> / <code>to</code> as <code>{ node_id, port_id }</code>; <code>edge_kind</code> (<code>data</code> \| <code>exec</code>). Renderer derives halo angles from manifest order — not per-class mesh anchors.</li>
-<li>[ ] Optional <code>layout_hint</code> per node (cluster position; manual port overrides secondary to manifest slots).</li>
+<li>[ ] JSON Schema <code>schemas/3vpl.schema.json</code>: UTF-8 JSON in v0.2.0; reserve binary variant in schema, no encoder yet.</li>
+<li>[ ] <code>graph_version</code> semver (e.g. <code>0.2.0</code>); <code>nodes[]</code>, <code>edges[]</code>, optional dialect/layout metadata.</li>
+<li>[ ] Node: <code>node_id</code>, <code>symbol_id</code>, <code>glyph_ref</code> (<code>cache_key</code> + relative <code>glb</code> / optional <code>glyph</code> paths), <code>instance_frame</code> = <code>housing_v1</code>, <code>port_manifest[]</code>, optional <code>host_binding.binding_id</code>, optional empty <code>ir</code> stub.</li>
+<li>[ ] <code>port_manifest</code>: <b>per-invocation</b> <code>port_id</code> (unique within node), <code>role</code>, validated <code>pole</code>/<code>ring</code>/<code>direction</code>, <code>type_ref</code> built-in enum, <code>member_id</code>, optional <code>paired_port_id</code> (invoke ↔ return). See <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
+<li>[ ] Edges: <code>{ node_id, port_id }</code> endpoints; <code>edge_kind</code> <code>data</code> \| <code>exec</code>.</li>
 </ul></li>
 <li>[ ] <b>Task 2.2: <code>.3vplproj</code> schema</b>
 <ul>
-<li>[ ] Freeze fields from <code>examples/example.3vplproj</code> (<code>target_bindings</code>, <code>asset_context</code>, <code>native_subpart_token</code>, <code>fallback_guid</code>).</li>
-<li>[ ] JSON Schema in <code>schemas/3vplproj.schema.json</code>.</li>
+<li>[ ] Freeze README sketch + <b>minimal</b> proj ( <code>project_version</code>, <code>vpl_graph_file</code> only) in <code>schemas/3vplproj.schema.json</code>.</li>
+<li>[ ] Optional <code>language_mode</code>, <code>target_bindings[]</code> when graph crosses container → host/DCC.</li>
 </ul></li>
 <li>[ ] <b>Task 2.3: Tooling</b>
 <ul>
-<li>[ ] CLI <code>atomic validate &lt;file&gt;</code> and <code>atomic init</code> (empty graph + proj with minimal <code>port_manifest</code> stubs per node template).</li>
-<li>[ ] Round-trip tests: load → mutate → save → byte-compare structural equality; validate rejects duplicate <code>port_id</code>, illegal pole/ring/kind combos, and dangling edge endpoints.</li>
-<li>[ ] <code>atomic validate</code> accepts multiple paths and validates files <b>in parallel</b> (thread pool sized to CPU cores).</li>
-<li>[ ] Extend <code>atomic-mcp</code> with <code>validate_project</code>.</li>
+<li>[ ] Crate <code>atomic-cli</code> binary <code>atomic</code>: <code>validate</code> (per-file + <b>project mode</b>), <code>init</code>.</li>
+<li>[ ] Validate enforces halo rules, dangling edges, <code>paired_port_id</code> integrity; parallel multi-file validate (thread pool).</li>
+<li>[ ] Project mode: load <code>.3vplproj</code> → linked <code>.3vpl</code> → optional <code>binding_id</code> / <code>glyph_ref</code> path checks.</li>
+<li>[ ] <code>atomic-mcp</code> <code>validate_project</code> — same as project mode.</li>
+<li>[ ] Round-trip tests: load → mutate → save → structural equality (<code>serde_json</code> only; no simdjson).</li>
 </ul></li>
-<li>[ ] <b>Task 2.4: Sample graph</b>
+<li>[ ] <b>Task 2.4: Sample project</b>
 <ul>
-<li>[ ] Check in <code>devlog/samples/example.3vpl</code> (or <code>examples/</code> if policy changes) demonstrating two instanced nodes, mixed property/method/exec ports, and edges — hero <code>glyph_ref</code>s from Phase 0.1 manifest.</li>
+<li>[ ] <code>devlog/samples/example.3vplproj</code> + <code>example.3vpl</code> — two instances, invocation ports (incl. duplicate setter call sites), paired method return, side-effect inner-bottom port, <code>glyph_ref</code> from Phase 0.1 manifest.</li>
 </ul></li>
 </ul>
 
@@ -352,7 +353,7 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>CPU:</b> Parse/validate independent project files concurrently; use a fast JSON parser (e.g. simdjson) when graphs grow large.</li>
+<li><b>CPU:</b> Parse/validate independent project files concurrently (<code>serde_json</code> in 0.2; simdjson optional later if profiling demands it).</li>
 <li><b>Data model:</b> Prefer <b>immutable graph snapshots</b> after load so later phases can read during transpile/render without long-lived locks.</li>
 <li><b>GPU:</b> not required.</li>
 </ul>
@@ -943,6 +944,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>Native <b>3OS local agents</b> replacing the Cursor MCP shim for in-headset agent UX (connector already wires <code>atomic-mcp</code>).</li>
 <li>3OS agent marketplace / OAuth for third-party agent providers.</li>
 <li><b>Perforce (P4)</b> integration — enterprise SCM alongside default <b>Git</b> + GitHub Actions (`.3vpl` / `.3vplproj` sync, changelist-friendly exports, optional P4-triggered validate/transpile in VFX/CAD studios).</li>
+<li><b>Invocation port collapse</b> — when halos overcrowd, UI to expand/collapse duplicate call-site ports and resize halo radius (see <code>docs/NODE_VISUAL_MODEL.md</code>); stable <code>port_id</code>s preserved across collapse.</li>
 </ul>
 
 <p>When pulling an item into scope, add a <b>new phase section</b> and bump minor/major semver per delivery.</p>
