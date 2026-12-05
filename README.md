@@ -30,9 +30,9 @@ Atomic is a <b>Turing-complete 3D VPL</b> intended for cross-app spatial logic: 
 
 Programs are <b>spatial graphs</b> (<code>.3vpl</code>) bound to real-world context via lightweight project manifests (<code>.3vplproj</code>). A universal intermediate representation can transpile to host-native scripts where deep DCC APIs demand it, while standalone spatial logic can target portable runtimes where that is a better fit.
 
-Nodes are meant to be <b>legible at a distance</b>: simple <b>semi-transparent origami-like glyphs</b> floating in 3D space rather than zoomed-in text rectangles. Class names and symbols stay in the metadata layer; the viewport favors fast visual discrimination.
+Nodes are meant to be <b>legible at a distance</b>: each <b>class</b> has its own <b>semi-transparent origami-like glyph</b>; each <b>instance</b> wraps that core in shared <b>halo housing</b> (inputs on top, outputs on bottom) so wiring does not depend on per-class mesh shape. Class names and types stay in the metadata layer until focus.
 
-<i>(Placeholder — expand: naming, pronunciation, relationship to 2D VPL history.)</i>
+Full visual contract: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a> (Phase 0.2 on-disk fields).
 
 </details>
 </blockquote>
@@ -135,7 +135,7 @@ Portable <b>WebAssembly</b> is one candidate backend for <b>heavy spatial math, 
 Sketched pipeline when a user selects an object in a DCC app via 3OS and attaches behavior:
 
 1. <b>Context capture</b> — Bridge plugin records VM id, application, file URI, scene path / native handles.
-2. <b>Spatial VPL launch</b> — Volume manager opens the Atomic editor in the composited XR volume with a <b>3D proxy glyph</b> for the bound object and its exposed properties/methods.
+2. <b>Spatial VPL launch</b> — Volume manager opens the Atomic editor with an <b>instance</b> for the bound object: class origami core plus <b>top/bottom halo</b> ports for properties, methods, and execution flow (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
 3. <b>Dual-mode authoring</b> — Native dialect nodes <i>or</i> universal low-verbosity spatial nodes backed by IR.
 4. <b>Hot-reload &amp; telemetry</b> — Transpiled scripts push to the Windows <b>3OS agent</b>; execution pulses, stack frames, and memory stats stream back into the VPL viewport.
 
@@ -178,7 +178,29 @@ Atomic needs an <b>internal, lightweight glyph generator</b> so agents and the e
 <li><b>Caching</b> (hash of identifier + style token → mesh/material asset) keeps regeneration cheap across sessions.</li>
 </ul>
 
-<i>(Placeholder — install steps, MCP skill schema, material defaults for 3OS volumes, fallback primitive when forma is offline.)</i>
+See <a href="docs/BUILD.md">BUILD.md</a>, <a href="docs/AGENT_MCP.md">AGENT_MCP.md</a>, and Phase 0.1 in <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN.md</a> for the shipped forma subprocess and cache pipeline.
+
+</details>
+</blockquote>
+
+---
+
+<blockquote>
+<details>
+<summary><b>🔌 Instance housing, halos, and ports</b></summary>
+<hr style="border: 1px solid gray;">
+
+Class shapes vary too much for a single “pin equator” on the mesh. Atomic separates <b>type art</b> from <b>instance chrome</b>:
+
+<ul>
+<li><b>Class core</b> — unique origami glyph per <code>symbol_id</code> (<code>glyph_ref</code>).</li>
+<li><b>Instance frame</b> — open cylinder (no sidewalls); <b>inputs on top</b>, <b>outputs on bottom</b>.</li>
+<li><b>Top / bottom poles</b> — two concentric <b>halos</b> (outer: properties, inner: methods; slight vertical offset for side readability) plus a <b>center exec hub</b> on each pole.</li>
+</ul>
+
+<b>Focus LOD</b> expands the housing, <b>cross-sections</b> the core (shader clip + interior backfaces), and on each halo shows splines plus <b>superimposed remote endpoints</b>. Picking a remote proxy <b>jumps focus</b> like IDE Step forward / back / into.
+
+Normative spec: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a>. <code>.3vpl</code> <code>port_manifest</code> and edges land in Phase <b>0.2</b>; realtime rendering and 3OS picks in Phase <b>0.5+</b>.
 
 </details>
 </blockquote>
@@ -339,7 +361,7 @@ Agents propose layouts after edits and may invoke the <b>forma-backed glyph skil
 <summary><b>🔍 Execution visualization in the field</b></summary>
 <hr style="border: 1px solid gray;">
 
-Connectors and nodes should <b>pulse</b> with runtime activity so developers diagnose flows without reading text at microscope zoom—execution-as-MRI metaphor from 3OS’s VPL narrative.
+Connectors and nodes should <b>pulse</b> with runtime activity so developers diagnose flows without reading text at microscope zoom—execution-as-MRI metaphor from 3OS’s VPL narrative. Execution ties to the **center exec hubs** on instance halos; data edges use ring ports (see <a href="docs/NODE_VISUAL_MODEL.md">node visual model</a>).
 
 Telemetry arrives from host agents and WASM runtimes (see Architecture).
 

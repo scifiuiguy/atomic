@@ -298,7 +298,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[x] CLI / batch produces 10+ sample glyphs (<code>devlog/samples/glyph_manifest.json</code> — 10 hero + 7 coverage).</li>
 <li>[x] Publishable PNG + GIF via <code>devlog-viewer</code> (CI smoke; artifacts <code>devlog-out</code>).</li>
 <li>[x] <code>atomic-mcp</code> answers <code>generate_glyph</code> / <code>generate_glyph_batch</code> / <code>list_tools</code>.</li>
-<li>[x] CI green on <code>master</code> (forma batch + devlog capture on Linux).</li>
+<li>[x] CI green on <code>main</code> (forma batch + devlog capture on Linux).</li>
 <li>[ ] Git tag <code>v0.1.0</code>.</li>
 </ul>
 
@@ -312,14 +312,21 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>📄 Phase 0.2: Graph &amp; project files (v0.2.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> Canonical on-disk formats with validation and round-trip tests; bind Phase 0.1 <code>glyph_ref</code> cache into nodes.</p>
+<p><b>Goal:</b> Canonical on-disk formats with validation and round-trip tests; bind Phase 0.1 <code>glyph_ref</code> into nodes; encode the <a href="docs/NODE_VISUAL_MODEL.md">instance housing + halo port model</a> as stable <code>port_id</code>s (rendering and focus LOD deferred to Phase 0.5).</p>
 
 <ul>
+<li>[x] <b>Task 2.0: Node visual contract (doc)</b>
+<ul>
+<li>[x] <code>docs/NODE_VISUAL_MODEL.md</code> — class origami core vs instance frame; top-in / bottom-out; outer property / inner method rings; exec hubs; focus LOD + debugger navigation semantics.</li>
+<li>[x] README Architecture + Control Basics cross-links to the doc.</li>
+</ul></li>
 <li>[ ] <b>Task 2.1: <code>.3vpl</code> schema</b>
 <ul>
-<li>[ ] JSON (or binary) schema: graph <code>id</code>, nodes, edges, dialect hints, layout hints, metadata.</li>
-<li>[ ] Node record: <code>symbol_id</code>, <code>glyph_ref</code>, <code>host_binding</code>, IR payload pointer.</li>
-<li>[ ] Version field <code>graph_version</code>.</li>
+<li>[ ] JSON Schema in <code>schemas/3vpl.schema.json</code>: graph <code>id</code>, <code>graph_version</code>, nodes, edges, dialect hints, layout hints, metadata.</li>
+<li>[ ] Node record: <code>symbol_id</code>, <code>glyph_ref</code>, <code>instance_frame</code> (housing rig version), <code>port_manifest[]</code>, <code>host_binding</code>, IR payload pointer.</li>
+<li>[ ] <code>port_manifest</code> entry: <code>port_id</code>, <code>kind</code> (<code>property</code> \| <code>method</code> \| <code>exec</code>), <code>pole</code> (<code>top</code> \| <code>bottom</code>), <code>ring</code> (<code>outer</code> \| <code>inner</code> \| <code>center</code>), <code>direction</code> (<code>in</code> \| <code>out</code>), <code>type_ref</code>, optional <code>member_id</code> (host API / IR symbol).</li>
+<li>[ ] Edge record: <code>from</code> / <code>to</code> as <code>{ node_id, port_id }</code>; <code>edge_kind</code> (<code>data</code> \| <code>exec</code>). Renderer derives halo angles from manifest order — not per-class mesh anchors.</li>
+<li>[ ] Optional <code>layout_hint</code> per node (cluster position; manual port overrides secondary to manifest slots).</li>
 </ul></li>
 <li>[ ] <b>Task 2.2: <code>.3vplproj</code> schema</b>
 <ul>
@@ -328,10 +335,14 @@ All items must pass on the <b>prototype hardware</b> target:
 </ul></li>
 <li>[ ] <b>Task 2.3: Tooling</b>
 <ul>
-<li>[ ] CLI <code>atomic validate &lt;file&gt;</code> and <code>atomic init</code> (empty graph + proj).</li>
-<li>[ ] Round-trip tests: load → mutate → save → byte-compare structural equality.</li>
+<li>[ ] CLI <code>atomic validate &lt;file&gt;</code> and <code>atomic init</code> (empty graph + proj with minimal <code>port_manifest</code> stubs per node template).</li>
+<li>[ ] Round-trip tests: load → mutate → save → byte-compare structural equality; validate rejects duplicate <code>port_id</code>, illegal pole/ring/kind combos, and dangling edge endpoints.</li>
 <li>[ ] <code>atomic validate</code> accepts multiple paths and validates files <b>in parallel</b> (thread pool sized to CPU cores).</li>
 <li>[ ] Extend <code>atomic-mcp</code> with <code>validate_project</code>.</li>
+</ul></li>
+<li>[ ] <b>Task 2.4: Sample graph</b>
+<ul>
+<li>[ ] Check in <code>devlog/samples/example.3vpl</code> (or <code>examples/</code> if policy changes) demonstrating two instanced nodes, mixed property/method/exec ports, and edges — hero <code>glyph_ref</code>s from Phase 0.1 manifest.</li>
 </ul></li>
 </ul>
 
@@ -359,7 +370,11 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> harness loads example project; tag <code>v0.2.0</code>.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[ ] <code>atomic validate</code> passes on sample <code>.3vpl</code> + <code>.3vplproj</code> with <code>port_manifest</code> consistent with <code>docs/NODE_VISUAL_MODEL.md</code>.</li>
+<li>[ ] Round-trip tests green; tag <code>v0.2.0</code>.</li>
+</ul>
 
 </details>
 </blockquote>
@@ -953,6 +968,7 @@ All items must pass on the <b>prototype hardware</b> target:
 | <code>docs/IPC.md</code> | Phase 0.8 |
 | <code>docs/HOST_THREADING.md</code> | Phase 0.4 |
 | <code>docs/devlog/CAPTURE.md</code> | Phase 0.1 |
+| <code>docs/NODE_VISUAL_MODEL.md</code> | Phase 0.2 (visual contract; rendering Phase 0.5) |
 | <code>docs/PROTOTYPE_RUNBOOK.md</code> | Phases 0.8–1.0 |
 | <code>docs/AGENT_MCP.md</code> | Phase 0.1 |
 | <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code> | Phase 0.5 |
