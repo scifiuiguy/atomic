@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-pub const GRAPH_FORMAT_VERSION: &str = "0.2.0";
+pub const GRAPH_FORMAT_VERSION: &str = "0.3.0";
 pub const INSTANCE_FRAME_HULL_V1: &str = "hull_v1";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -31,8 +31,14 @@ pub struct VplNode {
     pub host_binding: Option<HostBinding>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ir: Option<serde_json::Value>,
+    #[serde(default = "default_runtime_multiplicity")]
+    pub runtime_multiplicity: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layout_hint: Option<LayoutHint>,
+}
+
+fn default_runtime_multiplicity() -> u32 {
+    1
 }
 
 fn default_instance_frame() -> String {

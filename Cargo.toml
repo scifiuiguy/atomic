@@ -4,6 +4,8 @@ members = [
     "crates/atomic-version",
     "crates/atomic-glyphs",
     "crates/atomic-graph",
+    "crates/atomic-ir",
+    "crates/atomic-transpile",
     "crates/atomic-glyph",
     "crates/atomic-cli",
     "crates/atomic-mcp",
@@ -11,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/scifiuiguy/atomic"

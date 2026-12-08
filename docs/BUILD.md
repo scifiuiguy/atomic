@@ -42,6 +42,17 @@ cargo run -p atomic-cli --release -- init --dir devlog/samples --devlog-example
 
 Schemas: [`schemas/3vpl.schema.json`](../schemas/3vpl.schema.json), [`schemas/3vplproj.schema.json`](../schemas/3vplproj.schema.json).
 
+### Phase 0.3 IR and transpile
+
+```powershell
+cargo build --release -p atomic-cli
+cargo run -p atomic-cli --release -- init --dir devlog/samples --ir-smoke-example
+cargo run -p atomic-cli --release -- lower devlog/samples/ir_smoke.3vpl --write
+cargo run -p atomic-cli --release -- transpile devlog/samples/ir_smoke.3vplproj --target stub_py
+```
+
+IR contract: [`docs/IR.md`](IR.md). Agents edit node `ir` JSON; `lower` refreshes `port_manifest` and `edges`.
+
 ## Quick start (Windows)
 
 ```powershell

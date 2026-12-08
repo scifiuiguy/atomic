@@ -1,0 +1,18 @@
+[package]
+name = "atomic-transpile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Transpiler backends and registry (Phase 0.3)"
+
+[dependencies]
+atomic-graph = { path = "../atomic-graph" }
+atomic-ir = { path = "../atomic-ir" }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { version = "2", default-features = false }
+
+[dev-dependencies]
+atomic-graph = { path = "../atomic-graph" }

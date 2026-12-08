@@ -1,0 +1,186 @@
+{
+  "graph_version": "0.3.0",
+  "id": "ir_smoke",
+  "nodes": [
+    {
+      "node_id": "sensor",
+      "symbol_id": "IrSmokeSensor",
+      "glyph_ref": {
+        "cache_key": "869bd127134fbcd0fc3c941bb05612d24ab010ea57e9ca4cc52693088f9ef301",
+        "glb": ".atomic/cache/glyphs/86/869bd127134fbcd0fc3c941bb05612d24ab010ea57e9ca4cc52693088f9ef301/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/86/869bd127134fbcd0fc3c941bb05612d24ab010ea57e9ca4cc52693088f9ef301/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "sensor_read_out",
+          "role": "property_get_out",
+          "pole": "bottom",
+          "ring": "outer",
+          "direction": "out",
+          "type_ref": "f32",
+          "member_id": "reading"
+        },
+        {
+          "port_id": "sensor_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "sensor_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "ir": {
+        "ir_version": "0.3.0",
+        "outbound_wires": [
+          {
+            "edge_kind": "data",
+            "from_port_id": "sensor_read_out",
+            "to_node_id": "actuator",
+            "to_port_id": "actuator_target_in"
+          }
+        ],
+        "properties": [
+          {
+            "getter_port_id": "sensor_read_out",
+            "member_id": "reading",
+            "value_type": "f32"
+          }
+        ],
+        "runtime_multiplicity": 3
+      },
+      "runtime_multiplicity": 3
+    },
+    {
+      "node_id": "actuator",
+      "symbol_id": "IrSmokeActuator",
+      "glyph_ref": {
+        "cache_key": "68c416763345fb4c4d9d97c606b0147e26ee12cd3ccdf6b5d5864928ef10d17f",
+        "glb": ".atomic/cache/glyphs/68/68c416763345fb4c4d9d97c606b0147e26ee12cd3ccdf6b5d5864928ef10d17f/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/68/68c416763345fb4c4d9d97c606b0147e26ee12cd3ccdf6b5d5864928ef10d17f/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "actuator_target_in",
+          "role": "property_set_in",
+          "pole": "top",
+          "ring": "outer",
+          "direction": "in",
+          "type_ref": "f32",
+          "member_id": "target"
+        },
+        {
+          "port_id": "actuator_apply_in",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "apply"
+        },
+        {
+          "port_id": "actuator_apply_out",
+          "role": "method_return_out",
+          "pole": "bottom",
+          "ring": "outer",
+          "direction": "out",
+          "type_ref": "f32",
+          "member_id": "apply",
+          "paired_port_id": "actuator_apply_in"
+        },
+        {
+          "port_id": "actuator_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "actuator_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "host_binding": {
+        "binding_id": "lab_blender"
+      },
+      "ir": {
+        "ir_version": "0.3.0",
+        "methods": [
+          {
+            "body": [
+              {
+                "api_symbol": "apply",
+                "args": [
+                  "scale"
+                ],
+                "binding_id": "lab_blender",
+                "op": "foreign_call",
+                "op_id": "fc_apply",
+                "results": [
+                  "result"
+                ]
+              },
+              {
+                "op": "return",
+                "op_id": "ret1",
+                "value": "result"
+              }
+            ],
+            "invoke_port_id": "actuator_apply_in",
+            "method_id": "apply",
+            "params": [
+              {
+                "name": "scale",
+                "ty": "f32"
+              }
+            ],
+            "return_port_id": "actuator_apply_out",
+            "return_type": "f32",
+            "subgraph_id": "actuator_apply"
+          }
+        ],
+        "properties": [
+          {
+            "member_id": "target",
+            "setter_port_id": "actuator_target_in",
+            "value_type": "f32"
+          }
+        ],
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node_id": "sensor",
+        "port_id": "sensor_read_out"
+      },
+      "to": {
+        "node_id": "actuator",
+        "port_id": "actuator_target_in"
+      },
+      "edge_kind": "data"
+    }
+  ],
+  "dialect": "universal_ir"
+}

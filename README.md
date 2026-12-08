@@ -73,7 +73,7 @@ Just as <b>C++</b> became the de facto high-level language carried by <b>Visual 
 
 | Area | Status |
 |------|--------|
-| <b>This repository (root)</b> | <b><code>v0.2.0</code></b>: <code>atomic-graph</code> + <code>atomic</code> CLI (<code>validate</code>, <code>init</code>), JSON <code>.3vpl</code> / <code>.3vplproj</code>, schemas, devlog sample graph; editor/IR still ahead (see <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN</a>). |
+| <b>This repository (root)</b> | <b><code>v0.3.0</code></b>: <code>atomic-ir</code> + <code>atomic-transpile</code>, CLI <code>lower</code>/<code>transpile</code>, MCP <code>transpile_project</code>, <code>ir_smoke</code> sample; editor and <code>CLUSTER_LAYOUT</code> render in 0.5+ (see <a href="IMPLEMENTATION_PLAN.md">IMPLEMENTATION_PLAN</a>). |
 | <b><code>legacy/</code></b> | Early Unity/MR prototype (~2020) migrated from the original repo; reference only. |
 | <b>3OS integration</b> | Planned; node manipulation defers to 3OS interaction primitives. |
 | <b>Glyph pipeline</b> | <b><code>v0.1.0</code></b>: <b><a href="https://github.com/wrong-nebula/forma">forma</a></b> + <code>atomic-glyphs</code> + devlog PNG/GIF; sample nodes reference cached glyphs via <code>glyph_ref</code> (Phase 0.2). |

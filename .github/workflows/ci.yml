@@ -30,6 +30,9 @@ jobs:
       - name: Validate example project (structure)
         run: cargo run -p atomic-cli --release -- validate --project --no-check-glyphs devlog/samples/example.3vplproj
 
+      - name: Transpile ir_smoke (stub_py)
+        run: cargo run -p atomic-cli --release -- transpile devlog/samples/ir_smoke.3vplproj --target stub_py
+
       - name: CMake configure
         run: cmake -S . -B build
 
@@ -68,6 +71,12 @@ jobs:
 
       - name: Validate devlog example project
         run: cargo run -p atomic-cli --release -- validate --project devlog/samples/example.3vplproj
+
+      - name: Validate ir_smoke project
+        run: cargo run -p atomic-cli --release -- validate --project --no-check-glyphs devlog/samples/ir_smoke.3vplproj
+
+      - name: Transpile ir_smoke (stub_py)
+        run: cargo run -p atomic-cli --release -- transpile devlog/samples/ir_smoke.3vplproj --target stub_py
 
       - name: Devlog capture smoke
         env:

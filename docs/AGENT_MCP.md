@@ -19,6 +19,7 @@ Set `FORMA_BIN` to the forma CLI (see [`BUILD.md`](BUILD.md)). Cache root defaul
 | `generate_glyph_batch` | Manifest path or `symbols[]`; bounded parallelism |
 | `list_tools` | Same catalog as `tools/list` |
 | `validate_project` | Project-mode validation (`.3vplproj` + linked `.3vpl`) |
+| `transpile_project` | IR normalize + graph sync + transpile backends (`stub_py`, `universal_ir`) |
 
 Schemas: [`docs/skills/`](skills/).
 

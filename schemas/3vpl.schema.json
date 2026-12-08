@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://atomic.local/schemas/3vpl.schema.json",
   "title": "Atomic VPL graph (.3vpl)",
-  "description": "UTF-8 JSON graph format v0.2.0. Binary .3vpl reserved for a future release.",
+  "description": "UTF-8 JSON graph format (0.2.0+). Node ir (0.3.0+). Binary .3vpl reserved for a future release.",
   "type": "object",
   "required": ["graph_version", "id", "nodes", "edges"],
   "properties": {
@@ -29,6 +29,7 @@
           "properties": { "binding_id": { "type": "string" } }
         },
         "ir": { "type": "object" },
+        "runtime_multiplicity": { "type": "integer", "minimum": 1 },
         "layout_hint": {
           "type": "object",
           "properties": {

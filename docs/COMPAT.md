@@ -2,6 +2,14 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
+## v0.3.0 (Phase 0.3)
+
+| Component | Notes |
+|-----------|--------|
+| IR | Node `ir` JSON (`ir_version` **0.3.0**); `atomic lower` / `transpile`; MCP `transpile_project` |
+| `runtime_multiplicity` | Required on nodes for `graph_version` **0.3.x**; one node per `symbol_id` |
+| Backends | `universal_ir`, `stub_py` (gate); `python_bpy` → Phase 0.4 |
+
 ## v0.2.0 (Phase 0.2)
 
 | Component | Notes |

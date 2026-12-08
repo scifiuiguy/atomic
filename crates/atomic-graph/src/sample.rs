@@ -117,7 +117,7 @@ pub fn example_graph() -> VplGraph {
     ];
 
     VplGraph {
-        graph_version: GRAPH_FORMAT_VERSION.to_string(),
+        graph_version: "0.2.0".to_string(),
         id: "devlog_example".to_string(),
         nodes: vec![
             VplNode {
@@ -130,6 +130,7 @@ pub fn example_graph() -> VplGraph {
                     binding_id: "primary_wheel".to_string(),
                 }),
                 ir: Some(serde_json::json!({})),
+                runtime_multiplicity: 1,
                 layout_hint: Some(LayoutHint {
                     position: [0.0, 0.0, 0.0],
                 }),
@@ -142,6 +143,7 @@ pub fn example_graph() -> VplGraph {
                 port_manifest: ctrl_ports,
                 host_binding: None,
                 ir: None,
+                runtime_multiplicity: 1,
                 layout_hint: Some(LayoutHint {
                     position: [0.35, 0.0, 0.0],
                 }),

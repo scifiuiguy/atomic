@@ -3,6 +3,8 @@ use atomic_graph::{
     empty_graph, example_graph, example_project, load_vpl, load_vplproj, minimal_project,
     save_vpl, save_vplproj, validate_project, validate_vpl, validate_vplproj, ValidateOptions,
 };
+use atomic_ir::{smoke::ir_smoke_graph, sync_graph_from_ir};
+use atomic_transpile::{transpile_project_paths, TARGET_STUB_PY};
 use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};
 use std::thread;
@@ -34,6 +36,20 @@ enum Commands {
         graph_name: String,
         #[arg(long)]
         devlog_example: bool,
+        #[arg(long)]
+        ir_smoke_example: bool,
+    },
+    /// Sync port_manifest and edges from node `ir` fields.
+    Lower {
+        path: PathBuf,
+        #[arg(long)]
+        write: bool,
+    },
+    /// Transpile project (IR normalize + sync + backends).
+    Transpile {
+        project: PathBuf,
+        #[arg(long)]
+        target: Vec<String>,
     },
 }
 
@@ -49,7 +65,10 @@ fn main() -> Result<()> {
             dir,
             graph_name,
             devlog_example,
-        } => cmd_init(&dir, &graph_name, devlog_example),
+            ir_smoke_example,
+        } => cmd_init(&dir, &graph_name, devlog_example, ir_smoke_example),
+        Commands::Lower { path, write } => cmd_lower(&path, write),
+        Commands::Transpile { project, target } => cmd_transpile(&project, &target),
     }
 }
 
@@ -100,9 +119,44 @@ fn validate_one(path: &Path, project_mode: bool, opts: &ValidateOptions) -> Resu
     }
 }
 
-fn cmd_init(dir: &Path, graph_name: &str, devlog_example: bool) -> Result<()> {
+fn cmd_lower(path: &Path, write: bool) -> Result<()> {
+    let mut graph = load_vpl(path)?;
+    sync_graph_from_ir(&mut graph).map_err(|e| anyhow::anyhow!(e))?;
+    validate_vpl(&graph).map_err(|e| anyhow::anyhow!(e))?;
+    if write {
+        save_vpl(path, &graph)?;
+    }
+    println!("ok: {} nodes, {} edges", graph.nodes.len(), graph.edges.len());
+    Ok(())
+}
+
+fn cmd_transpile(project: &Path, targets: &[String]) -> Result<()> {
+    let target_refs: Vec<&str> = if targets.is_empty() {
+        vec![TARGET_STUB_PY]
+    } else {
+        targets.iter().map(String::as_str).collect()
+    };
+    let outputs = transpile_project_paths(project, &target_refs)
+        .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    for out in outputs {
+        for art in &out.artifacts {
+            println!("# target={} file={}", out.target, art.path);
+            println!("{}", art.content);
+        }
+    }
+    Ok(())
+}
+
+fn cmd_init(dir: &Path, graph_name: &str, devlog_example: bool, ir_smoke_example: bool) -> Result<()> {
     std::fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
-    let (proj, graph, graph_file, proj_file) = if devlog_example {
+    let (proj, mut graph, graph_file, proj_file) = if ir_smoke_example {
+        (
+            minimal_project("ir_smoke.3vpl"),
+            ir_smoke_graph(),
+            "ir_smoke.3vpl".to_string(),
+            "ir_smoke.3vplproj".to_string(),
+        )
+    } else if devlog_example {
         (
             example_project(),
             example_graph(),
@@ -119,6 +173,9 @@ fn cmd_init(dir: &Path, graph_name: &str, devlog_example: bool) -> Result<()> {
         };
         (minimal_project(&gf), empty_graph("new_graph"), gf, pf)
     };
+    if ir_smoke_example {
+        sync_graph_from_ir(&mut graph).map_err(|e| anyhow::anyhow!(e))?;
+    }
     let graph_path = dir.join(&graph_file);
     let proj_path = dir.join(&proj_file);
     save_vpl(&graph_path, &graph)?;

@@ -23,9 +23,23 @@ pub fn validate_vpl(graph: &VplGraph) -> Result<()> {
     }
 
     let mut node_ids = HashSet::new();
+    let mut symbol_ids = HashSet::new();
+    let enforce_class_unique = graph.graph_version.starts_with("0.3");
     for node in &graph.nodes {
         if !node_ids.insert(node.node_id.as_str()) {
             return Err(err(format!("duplicate node_id {}", node.node_id)));
+        }
+        if enforce_class_unique && !symbol_ids.insert(node.symbol_id.as_str()) {
+            return Err(err(format!(
+                "duplicate symbol_id {} (one node per class file)",
+                node.symbol_id
+            )));
+        }
+        if enforce_class_unique && node.runtime_multiplicity < 1 {
+            return Err(err(format!(
+                "node {} runtime_multiplicity must be >= 1",
+                node.node_id
+            )));
         }
         validate_node(node)?;
     }

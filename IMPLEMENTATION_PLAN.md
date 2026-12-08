@@ -387,23 +387,29 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🔀 Phase 0.3: Universal IR &amp; transpiler interface (v0.3.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> Compiler-shaped seams without committing to every backend.</p>
+<p><b>Goal:</b> Compiler-shaped seams without committing to every backend. <b>Agents edit IR</b>; graph nodes/ports refresh from IR—authors do not hand-fill <code>ir</code> or edit nodes directly.</p>
 
 <ul>
-<li>[ ] <b>Task 3.1: IR document</b>
+<li>[x] <b>Task 3.0: Model (0.3 schema)</b>
 <ul>
-<li>[ ] <code>docs/IR.md</code> — types, ops, control flow, foreign-call op for host APIs.</li>
-<li>[ ] Serialize IR alongside <code>.3vpl</code> or embed as <code>ir_blob</code>.</li>
+<li>[x] <code>graph_version</code> <b>0.3.0</b>; <b>one node per class file</b> per folder; <code>runtime_multiplicity</code> (+ optional instance id list stub) validate.</li>
+<li>[x] Structured JSON in each node <code>ir</code> (not <code>ir_blob</code>). <code>example.3vpl</code> unchanged (empty <code>ir</code>); <code>devlog/samples/ir_smoke.3vpl</code> + goldens via <code>atomic lower</code> / tests only.</li>
 </ul></li>
-<li>[ ] <b>Task 3.2: Transpiler plugin API</b>
+<li>[x] <b>Task 3.1: IR document + crate <code>atomic-ir</code></b>
 <ul>
-<li>[ ] <code>transpile_target</code> registry (<code>universal_ir</code>, <code>python_bpy</code>, <code>csharp_unity</code>, …).</li>
-<li>[ ] Stub backend emitting annotated source + line map for telemetry.</li>
+<li>[x] <code>docs/IR.md</code> — broad op catalog, types, control flow, typed-width table, <code>foreign_call</code> + graph-native members.</li>
+<li>[x] IR AST, JSON (de)serialize, validate; <b>IR → graph</b> sync (<code>port_manifest</code>, edges). <b>Edge-first lower deferred.</b> Both <code>foreign_call</code> and graph-native member ops in IR.</li>
 </ul></li>
-<li>[ ] <b>Task 3.3: Tests</b>
+<li>[x] <b>Task 3.2: Crate <code>atomic-transpile</code> + CLI/MCP</b>
 <ul>
-<li>[ ] Golden-file tests: tiny graph → expected IR → stub <code>.py</code> header.</li>
-<li>[ ] Transpiler API accepts <b>parallel lowering</b> of independent subgraphs / functions (merge results deterministically for tests).</li>
+<li>[x] Registry: <code>universal_ir</code>, <code>stub_py</code> (gate), <code>python_bpy</code> reserved (errors until 0.4).</li>
+<li>[x] <code>stub_py</code> → fixed Python-<b>shaped</b> annotated header + line map.</li>
+<li>[x] Emit iterates <b>method subgraphs</b> in deterministic order (parallel pool optional later).</li>
+<li>[x] <code>atomic</code> <code>lower</code> / <code>transpile</code>; MCP <code>transpile_project</code>.</li>
+</ul></li>
+<li>[x] <b>Task 3.3: Tests</b>
+<ul>
+<li>[x] Golden: <code>ir_smoke</code> → IR → <code>stub_py</code> output; <code>cargo test</code> + CI transpile smoke.</li>
 </ul></li>
 </ul>
 
@@ -431,7 +437,12 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> one sample graph transpiles to stub output; tag <code>v0.3.0</code>.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] <code>ir_smoke</code> transpiles to <code>stub_py</code>; <code>cargo test</code> green.</li>
+<li>[ ] Tag <code>v0.3.0</code> after CI on <code>main</code>.</li>
+</ul>
+<p><b>Out of scope:</b> editor, <code>CLUSTER_LAYOUT</code> rendering, WASM, real host execution.</p>
 
 </details>
 </blockquote>
@@ -504,11 +515,14 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[ ] <b>Task 5.1: Graph engine</b>
 <ul>
 <li>[ ] In-memory model synced to <code>.3vpl</code>; undo stack (minimal).</li>
-<li>[ ] Cluster/matrix <b>stub layout</b> (grid); <b>agent-driven layout</b> via <code>atomic-mcp</code> (see Task 5.4) before native 3OS agents exist.</li>
+<li>[ ] <b>CLUSTER_LAYOUT (priority):</b> four IO spheres; downward-only + internal/external routing; flow-tier Y; center-spine spline dodge; crossing optimizer; per-thread splines + hover highlight (<code>docs/CLUSTER_LAYOUT.md</code>).</li>
+<li>[ ] 3OS billboard hook + <b>focus anchor</b> per cluster; <b>Reveal Reference</b> event path from spline selection.</li>
+<li>[ ] Agent-driven micro layout via <code>atomic-mcp</code> (Task 5.4); macro cluster placement defers to 3OS matrix/collision.</li>
 </ul></li>
 <li>[ ] <b>Task 5.2: Desktop / offscreen viewer</b>
 <ul>
-<li>[ ] Render glyphs (from Phase 0.1) + edges; optional “Run” to simulate pulse propagation; refresh <code>devlog/</code> captures from live viewer when possible.</li>
+<li>[ ] Render hulls + <b>cluster IO nodes</b> + full per-thread splines (typed width); extend <code>devlog-viewer</code> or editor offscreen for <code>ir_smoke</code> cluster captures when possible.</li>
+<li>[ ] Optional “Run” to simulate pulse propagation on exec hubs.</li>
 </ul></li>
 <li>[ ] <b>Task 5.3: Bindings UI (minimal)</b>
 <ul>
@@ -518,7 +532,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[ ] <b>Task 5.4: Agent dev shim (Cursor as stand-in 3OS agent)</b>
 <ul>
 <li>[ ] <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code> — wire <code>atomic-mcp</code> in <code>.cursor/mcp.json</code>; playbook for “pretend to be 3OS agent” during editor tests.</li>
-<li>[ ] MCP tools: <code>apply_layout</code> (matrix/cluster coordinates), <code>add_node</code>, <code>connect_nodes</code> — editor applies mutations on main thread / snapshot rules.</li>
+<li>[ ] MCP tools: <code>apply_layout</code>, <code>layout_cluster</code> (micro solver), <code>add_node</code>, <code>connect_nodes</code> — editor applies mutations on main thread / snapshot rules.</li>
 <li>[ ] Harness script or checklist: human or Cursor agent runs a scripted graph edit via MCP; viewer reflects result without manual placement.</li>
 </ul></li>
 <li>[ ] <b>Task 5.5: Quest graph preview APK (tier 2)</b>
@@ -989,4 +1003,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: Phase 0.2 implemented (<code>v0.2.0</code>); gate tag pending CI; Phase 0.1 Quest tier 1 stretch optional.</i>
+<i>Last updated: Phase 0.3 implemented; tag <code>v0.3.0</code> pending CI; Phase 0.5 carries <code>CLUSTER_LAYOUT</code> render priority.</i>

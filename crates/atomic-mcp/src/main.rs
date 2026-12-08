@@ -6,6 +6,7 @@ use atomic_glyphs::{
     DEFAULT_BATCH_CONCURRENCY,
 };
 use atomic_graph::{validate_project, ValidateOptions};
+use atomic_transpile::transpile_project_paths;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
@@ -141,6 +142,18 @@ fn tool_definitions() -> Vec<Value> {
                 "required": ["project_path"]
             }
         }),
+        json!({
+            "name": "transpile_project",
+            "description": "Normalize IR, sync graph ports/edges, and run transpile backends.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "project_path": { "type": "string" },
+                    "targets": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["project_path"]
+            }
+        }),
     ]
 }
 
@@ -250,6 +263,33 @@ fn tool_call(name: &str, args: Value) -> Result<Value> {
                 "content": [{
                     "type": "text",
                     "text": serde_json::to_string(&json!({ "status": "ok", "project_path": path }))?
+                }]
+            }))
+        }
+        "transpile_project" => {
+            let path = args
+                .get("project_path")
+                .and_then(|p| p.as_str())
+                .context("project_path")?;
+            let targets: Vec<String> = args
+                .get("targets")
+                .and_then(|t| t.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let target_refs: Vec<&str> = targets.iter().map(String::as_str).collect();
+            let outputs = transpile_project_paths(
+                PathBuf::from(path).as_path(),
+                target_refs.as_slice(),
+            )
+            .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+            Ok(json!({
+                "content": [{
+                    "type": "text",
+                    "text": serde_json::to_string(&outputs)?
                 }]
             }))
         }

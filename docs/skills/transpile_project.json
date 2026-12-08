@@ -1,0 +1,19 @@
+{
+  "name": "transpile_project",
+  "description": "Normalize IR, sync graph ports/edges, and run transpile backends (default stub_py + universal_ir).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "project_path": {
+        "type": "string",
+        "description": "Path to a .3vplproj file."
+      },
+      "targets": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Backend ids (stub_py, universal_ir). Empty uses project defaults."
+      }
+    },
+    "required": ["project_path"]
+  }
+}

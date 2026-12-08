@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Atomic CLI: validate and init .3vpl / .3vplproj (Phase 0.2)"
+description = "Atomic CLI: validate, IR sync, transpile (Phase 0.3)"
 
 [[bin]]
 name = "atomic"
@@ -13,5 +13,7 @@ path = "src/main.rs"
 [dependencies]
 anyhow = { workspace = true }
 atomic-graph = { path = "../atomic-graph" }
+atomic-ir = { path = "../atomic-ir" }
+atomic-transpile = { path = "../atomic-transpile" }
 clap = { workspace = true }
 serde_json = { workspace = true }
