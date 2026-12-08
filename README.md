@@ -58,7 +58,7 @@ Just as <b>C++</b> became the de facto high-level language carried by <b>Visual 
 
 <b>3OS</b> handles pointer-equivalent interaction on nodes—hover, select, multi-select, drag, and context actions—using the same volumetric interaction model documented in the <a href="https://github.com/scifiuiguy/3OS">3OS README</a>.
 
-<b>Layout</b> (which nodes sit in which cluster, spacing, matrix grids) is expected to be <b>agent-driven by default</b>, optimized for skimmable execution visualization at zoomed-out scale. Atomic is designed to present an entire application in one field of view, but also enable drill-down via expansion/collapse mechanisms into classes, methods, properties, value assignments, and even low-level stack/heap/register management and binary bit-toggling and bit-shifting capability. Users can override layout; the default path assumes an agent reshapes the graph live during any edits. New and diffed nodes can be optionally highlighted.
+<b>Layout</b> (which nodes sit in which cluster, spacing, matrix grids) is expected to be <b>agent-driven by default</b>, optimized for skimmable execution visualization at zoomed-out scale. Related classes in the same directory form a <b>spatial cluster</b>: one <b>hull per class file</b> (multiplicity for many RAM instances in metadata), four <b>cluster IO spheres</b> (external/internal in/out), output-heavy classes higher and input-heavy lower, with a periodic <b>crossing optimizer</b> (see <a href="docs/CLUSTER_LAYOUT.md"><code>CLUSTER_LAYOUT.md</code></a>). <b>3OS</b> places cluster volumes in the field; Atomic billboards the cluster to the viewer and registers a <b>focus anchor</b> per cluster. Atomic is designed to present an entire application in one field of view, but also enable drill-down via expansion/collapse into classes, methods, properties, and lower-level views. Users can override layout; agents reshape after edit bursts. New and diffed nodes can be optionally highlighted.
 
 
 </details>
@@ -202,9 +202,9 @@ See <a href="docs/BUILD.md">BUILD.md</a>, <a href="docs/AGENT_MCP.md">AGENT_MCP.
 <li><b>Invocation ports</b> — five callers to the same setter ⇒ five top outer ports on the callee instance (see parking lot if halos overcrowd).</li>
 </ul>
 
-<b>Focus LOD</b> expands the hull, <b>cross-sections</b> the core (shader clip + interior backfaces), and on each halo shows splines plus <b>superimposed remote endpoints</b>. Picking a remote proxy <b>jumps focus</b> like IDE Step forward / back / into.
+<b>Focus LOD</b> is a <b>multi-level zoom</b> (cluster → inside hull → class members → property/method): exterior shows <b>one spline per invocation</b> with thickness from <b>typed-width throughput</b> (max derived at load); inside the hull, caller <b>origami</b>, per-arg domes, and a merging <b>harness</b> into methods (properties toward the hull periphery, methods toward center). Names appear <b>only when zoomed inside</b>; value vs <b>reference</b> properties use distinct colors and navigation jumps to the referenced hull.
 
-Normative spec: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a>. <code>.3vpl</code> <code>port_manifest</code> and edges ship in <b>0.2</b>; hull/halo rendering and 3OS picks in <b>0.5+</b>.
+Normative spec: <a href="docs/NODE_VISUAL_MODEL.md"><code>docs/NODE_VISUAL_MODEL.md</code></a>. <code>.3vpl</code> <code>port_manifest</code> and edges ship in <b>0.2</b>; splines, collapse, and interior LOD in <b>0.5+</b>.
 
 </details>
 </blockquote>
@@ -358,11 +358,11 @@ The VPL editor registers as a <b>3OS volume</b> or embedded panel; node widgets 
 <summary><b>🧮 Clusters, matrices, and agent layout</b></summary>
 <hr style="border: 1px solid gray;">
 
-Default graph presentation: <b>clusters</b> of related <b>origami glyphs</b> (modules, state machines) arranged in <b>matrices</b> for adjacency—analogous to synaptic neighborhoods at zoomed-out scale described in the <a href="https://github.com/scifiuiguy/3OS">3OS README</a>.
+Default graph presentation: <b>clusters</b> of <b>class hulls</b> per folder, loose vertical “school” layout, splines only via <b>cluster IO nodes</b> across folders (full per-thread paths; hover highlights peer IO when both clusters are visible; <b>Reveal Reference</b> opens the destination cluster).
 
-Agents propose layouts after edits and may invoke the <b>forma-backed glyph skill</b> when new symbols need visuals. Users can pin, nudge, or lock regions. Manual tidy tools are secondary.
+Agents propose <b>in-cluster</b> layouts after edit bursts and may invoke the <b>forma-backed glyph skill</b> when new symbols need visuals. Normative rules: <a href="docs/CLUSTER_LAYOUT.md"><code>CLUSTER_LAYOUT.md</code></a>. Users drag whole clusters via 3OS telekinesis; micro layout inside a cluster is automated.
 
-<i>(Placeholder — layout DSL, collision with 3OS focus anchors, accessibility sizing.)</i>
+<i>(Placeholder — <code>.3vpl</code> multiplicity fields, MCP bulk cluster launch, accessibility sizing.)</i>
 
 </details>
 </blockquote>

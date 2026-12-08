@@ -944,7 +944,12 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>Native <b>3OS local agents</b> replacing the Cursor MCP shim for in-headset agent UX (connector already wires <code>atomic-mcp</code>).</li>
 <li>3OS agent marketplace / OAuth for third-party agent providers.</li>
 <li><b>Perforce (P4)</b> integration — enterprise SCM alongside default <b>Git</b> + GitHub Actions (`.3vpl` / `.3vplproj` sync, changelist-friendly exports, optional P4-triggered validate/transpile in VFX/CAD studios).</li>
-<li><b>Invocation port collapse</b> — when halos overcrowd, UI to expand/collapse duplicate call-site ports and resize halo radius (see <code>docs/NODE_VISUAL_MODEL.md</code>); stable <code>port_id</code>s preserved across collapse.</li>
+<li><b>Invocation port collapse</b> — collapsed: N splines → one dome; expanded: even spacing, halo radius from min port padding (<code>docs/NODE_VISUAL_MODEL.md</code>); stable <code>port_id</code>s.</li>
+<li><b>Spline throughput thickness</b> — typed-width <code>throughput_units</code>; <code>project_max</code> derived at load; exterior one spline per invocation (Phase 0.5+).</li>
+<li><b>Interior LOD</b> — caller origami + param halo + harness; class/method/property nested zoom; value vs reference colors (<code>docs/NODE_VISUAL_MODEL.md</code> L1–L4).</li>
+<li><b>Cluster auto-layout</b> — four IO spheres, downward-only + internal feedback IO, center-spine spline dodge, Y from active edges + crossing optimizer, billboard hook (<code>docs/CLUSTER_LAYOUT.md</code>).</li>
+<li><b>Cluster UX</b> — normative hover + <b>Reveal Reference</b> (3OS multi-choice); one <code>.3vpl</code> node per class file + RAM <b>multiplicity</b> metadata; drill-down instance ids — parking lot.</li>
+<li><b>Runtime multiplicity drill-down</b> — list instance ids under a class hull; stack/heap views — later milestones.</li>
 </ul>
 
 <p>When pulling an item into scope, add a <b>new phase section</b> and bump minor/major semver per delivery.</p>
@@ -971,6 +976,7 @@ All items must pass on the <b>prototype hardware</b> target:
 | <code>docs/HOST_THREADING.md</code> | Phase 0.4 |
 | <code>docs/devlog/CAPTURE.md</code> | Phase 0.1 |
 | <code>docs/NODE_VISUAL_MODEL.md</code> | Phase 0.2 (visual contract; rendering Phase 0.5) |
+| <code>docs/CLUSTER_LAYOUT.md</code> | Phase 0.5+ (cluster IO nodes, micro layout, 3OS integration) |
 | <code>docs/PROTOTYPE_RUNBOOK.md</code> | Phases 0.8–1.0 |
 | <code>docs/AGENT_MCP.md</code> | Phase 0.1 |
 | <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code> | Phase 0.5 |
