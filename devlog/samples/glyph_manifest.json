@@ -16,6 +16,8 @@
     { "symbol_id": "Log", "tier": "coverage" },
     { "symbol_id": "BoolLiteral", "tier": "coverage" },
     { "symbol_id": "I32Add", "tier": "coverage" },
-    { "symbol_id": "StackFrame", "tier": "coverage" }
+    { "symbol_id": "StackFrame", "tier": "coverage" },
+    { "symbol_id": "IrSmokeSensor", "tier": "coverage" },
+    { "symbol_id": "IrSmokeActuator", "tier": "coverage" }
   ]
 }

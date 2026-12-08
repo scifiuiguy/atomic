@@ -115,5 +115,20 @@ fn actuator_node() -> VplNode {
 }
 
 pub fn ir_smoke_project() -> atomic_graph::VplProject {
-    atomic_graph::minimal_project("ir_smoke.3vpl")
+    use atomic_graph::{ApplicationBinding, TargetBinding, VplProject};
+    VplProject {
+        project_version: "1.0".to_string(),
+        vpl_graph_file: "ir_smoke.3vpl".to_string(),
+        language_mode: Some("universal_ir".to_string()),
+        target_bindings: vec![TargetBinding {
+            binding_id: "lab_blender".to_string(),
+            host_vm: Some("WinVM_dev".to_string()),
+            application: Some(ApplicationBinding {
+                name: "Blender".to_string(),
+                version: Some("4.3".to_string()),
+                transpile_target: Some("python_bpy".to_string()),
+            }),
+            asset_context: None,
+        }],
+    }
 }

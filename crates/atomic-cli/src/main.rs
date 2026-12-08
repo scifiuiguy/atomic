@@ -3,7 +3,7 @@ use atomic_graph::{
     empty_graph, example_graph, example_project, load_vpl, load_vplproj, minimal_project,
     save_vpl, save_vplproj, validate_project, validate_vpl, validate_vplproj, ValidateOptions,
 };
-use atomic_ir::{smoke::ir_smoke_graph, sync_graph_from_ir};
+use atomic_ir::{smoke::{ir_smoke_graph, ir_smoke_project}, sync_graph_from_ir};
 use atomic_transpile::{transpile_project_paths, TARGET_STUB_PY};
 use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};
@@ -151,7 +151,7 @@ fn cmd_init(dir: &Path, graph_name: &str, devlog_example: bool, ir_smoke_example
     std::fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
     let (proj, mut graph, graph_file, proj_file) = if ir_smoke_example {
         (
-            minimal_project("ir_smoke.3vpl"),
+            ir_smoke_project(),
             ir_smoke_graph(),
             "ir_smoke.3vpl".to_string(),
             "ir_smoke.3vplproj".to_string(),
