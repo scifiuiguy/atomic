@@ -1,18 +1,18 @@
 [
   {
     "op_id": "fc_get",
-    "line": 62
+    "line": 66
   },
   {
     "op_id": "fc_ping",
-    "line": 65
+    "line": 69
   },
   {
     "op_id": "fc_scale",
-    "line": 68
+    "line": 72
   },
   {
     "op_id": "fc_log",
-    "line": 69
+    "line": 73
   }
 ]

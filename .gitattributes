@@ -1,0 +1,2 @@
+# Golden fixtures must match transpiler output (always `\n` joins).
+/tests/golden/** text eol=lf

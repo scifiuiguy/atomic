@@ -15,5 +15,13 @@ fn blender_smoke_python_bpy_golden() {
 
     let golden =
         include_str!("../../../tests/golden/blender_smoke_behavior.py");
-    assert_eq!(artifact.content, golden);
+    assert_eq!(
+        normalize_lf(&artifact.content),
+        normalize_lf(golden),
+        "regenerate with: cargo run -p atomic-cli --release -- transpile devlog/samples/blender_smoke.3vplproj --target python_bpy --out-dir tests/golden"
+    );
+}
+
+fn normalize_lf(s: &str) -> String {
+    s.replace("\r\n", "\n")
 }
