@@ -75,7 +75,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "atomic-cli"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "atomic-graph",
@@ -87,7 +87,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-glyph"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-glyphs"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "hex",
@@ -111,7 +111,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-graph"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -123,7 +123,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-ir"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "atomic-glyphs",
  "atomic-graph",
@@ -134,7 +134,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-mcp"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -148,7 +148,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-transpile"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -161,7 +161,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-version"
-version = "0.3.1"
+version = "0.4.0"
 
 [[package]]
 name = "bitflags"
@@ -266,7 +266,7 @@ dependencies = [
 
 [[package]]
 name = "devlog-viewer"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",

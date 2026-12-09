@@ -402,7 +402,7 @@ All items must pass on the <b>prototype hardware</b> target:
 </ul></li>
 <li>[x] <b>Task 3.2: Crate <code>atomic-transpile</code> + CLI/MCP</b>
 <ul>
-<li>[x] Registry: <code>universal_ir</code>, <code>stub_py</code> (gate), <code>python_bpy</code> reserved (errors until 0.4).</li>
+<li>[x] Registry: <code>universal_ir</code>, <code>stub_py</code> (gate), <code>python_bpy</code> (Phase 0.4).</li>
 <li>[x] <code>stub_py</code> → fixed Python-<b>shaped</b> annotated header + line map.</li>
 <li>[x] Emit iterates <b>method subgraphs</b> in deterministic order (parallel pool optional later).</li>
 <li>[x] <code>atomic</code> <code>lower</code> / <code>transpile</code>; MCP <code>transpile_project</code>.</li>
@@ -499,7 +499,12 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> manual run in Blender executes generated script (<code>docs/dev/BLENDER_SMOKE.md</code>); tag <code>v0.4.0</code> after pass.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] Manual <code>blender_smoke</code> in Blender (<code>docs/dev/BLENDER_SMOKE.md</code>) — ping-pong uniform scale.</li>
+<li>[x] <code>cargo test --workspace</code> / CI green on <code>main</code>.</li>
+<li>[x] Tag <code>v0.4.0</code>.</li>
+</ul>
 
 </details>
 </blockquote>
@@ -510,6 +515,8 @@ All items must pass on the <b>prototype hardware</b> target:
 <details>
 <summary><b>🖥️ Phase 0.5: Editor runtime (v0.5.0)</b></summary>
 <hr style="border: 1px solid gray;">
+
+<p><b>Pre-implementation lock (2025-12):</b> <code>CLUSTER_LAYOUT</code> gate <b>B</b> (crossing optimizer, hover, focus anchor, Reveal Reference in 0.5 bar); desktop <code>atomic-editor</code> (Rust/wgpu); Quest tier 2 required — <b>Unity greenfield</b> under <code>quest/</code>; MCP all of <code>apply_layout</code>, <code>layout_cluster</code>, <code>add_node</code>, <code>connect_nodes</code>; ship <code>v0.5.0</code> only after full gate (start 0.5 on <code>main</code> after <code>v0.4.0</code>).</p>
 
 <p><b>Goal:</b> Atomic can load a graph, display logical layout, simulate pulses — desktop first; <b>Quest tier 1–2</b> in parallel for headset checks.</p>
 
@@ -1005,4 +1012,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: Phase 0.3 implemented; tag <code>v0.3.0</code> pending CI; Phase 0.5 carries <code>CLUSTER_LAYOUT</code> render priority.</i>
+<i>Last updated: <code>v0.4.0</code> tagged; Phase 0.5 locked — gate B layout, <code>atomic-editor</code>, Unity <code>quest/</code> graph preview.</i>

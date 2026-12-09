@@ -2,6 +2,14 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
+## v0.4.0 (Phase 0.4)
+
+| Component | Notes |
+|-----------|--------|
+| Blender | **4.3+** manual gate (`blender_smoke`); **5.x** validated informally via MCP dev |
+| Backends | `python_bpy` tick driver; `schemas/blender_symbols.json`; `tools/blender_atomic` add-on |
+| Workspace | **0.4.0**; IR `ir_version` still **0.3.0** on disk |
+
 ## v0.3.0 (Phase 0.3)
 
 | Component | Notes |
