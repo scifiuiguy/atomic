@@ -75,8 +75,14 @@ jobs:
       - name: Validate ir_smoke project
         run: cargo run -p atomic-cli --release -- validate --project devlog/samples/ir_smoke.3vplproj
 
+      - name: Validate blender_smoke project
+        run: cargo run -p atomic-cli --release -- validate --project devlog/samples/blender_smoke.3vplproj
+
       - name: Transpile ir_smoke (stub_py)
         run: cargo run -p atomic-cli --release -- transpile devlog/samples/ir_smoke.3vplproj --target stub_py
+
+      - name: Transpile blender_smoke (python_bpy)
+        run: cargo run -p atomic-cli --release -- transpile devlog/samples/blender_smoke.3vplproj --target python_bpy
 
       - name: Devlog capture smoke
         env:

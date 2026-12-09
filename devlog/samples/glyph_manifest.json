@@ -18,6 +18,8 @@
     { "symbol_id": "I32Add", "tier": "coverage" },
     { "symbol_id": "StackFrame", "tier": "coverage" },
     { "symbol_id": "IrSmokeSensor", "tier": "coverage" },
-    { "symbol_id": "IrSmokeActuator", "tier": "coverage" }
+    { "symbol_id": "IrSmokeActuator", "tier": "coverage" },
+    { "symbol_id": "F32Literal", "tier": "coverage" },
+    { "symbol_id": "PingPongScale", "tier": "coverage" }
   ]
 }

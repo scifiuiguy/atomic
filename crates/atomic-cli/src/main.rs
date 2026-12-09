@@ -3,7 +3,11 @@ use atomic_graph::{
     empty_graph, example_graph, example_project, load_vpl, load_vplproj, minimal_project,
     save_vpl, save_vplproj, validate_project, validate_vpl, validate_vplproj, ValidateOptions,
 };
-use atomic_ir::{smoke::{ir_smoke_graph, ir_smoke_project}, sync_graph_from_ir};
+use atomic_ir::{
+    blender_smoke::{blender_smoke_graph, blender_smoke_project},
+    smoke::{ir_smoke_graph, ir_smoke_project},
+    sync_graph_from_ir,
+};
 use atomic_transpile::{transpile_project_paths, TARGET_STUB_PY};
 use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};
@@ -38,6 +42,8 @@ enum Commands {
         devlog_example: bool,
         #[arg(long)]
         ir_smoke_example: bool,
+        #[arg(long)]
+        blender_smoke_example: bool,
     },
     /// Sync port_manifest and edges from node `ir` fields.
     Lower {
@@ -50,6 +56,8 @@ enum Commands {
         project: PathBuf,
         #[arg(long)]
         target: Vec<String>,
+        #[arg(long)]
+        out_dir: Option<PathBuf>,
     },
 }
 
@@ -66,9 +74,20 @@ fn main() -> Result<()> {
             graph_name,
             devlog_example,
             ir_smoke_example,
-        } => cmd_init(&dir, &graph_name, devlog_example, ir_smoke_example),
+            blender_smoke_example,
+        } => cmd_init(
+            &dir,
+            &graph_name,
+            devlog_example,
+            ir_smoke_example,
+            blender_smoke_example,
+        ),
         Commands::Lower { path, write } => cmd_lower(&path, write),
-        Commands::Transpile { project, target } => cmd_transpile(&project, &target),
+        Commands::Transpile {
+            project,
+            target,
+            out_dir,
+        } => cmd_transpile(&project, &target, out_dir.as_deref()),
     }
 }
 
@@ -130,7 +149,7 @@ fn cmd_lower(path: &Path, write: bool) -> Result<()> {
     Ok(())
 }
 
-fn cmd_transpile(project: &Path, targets: &[String]) -> Result<()> {
+fn cmd_transpile(project: &Path, targets: &[String], out_dir: Option<&Path>) -> Result<()> {
     let target_refs: Vec<&str> = if targets.is_empty() {
         vec![TARGET_STUB_PY]
     } else {
@@ -138,18 +157,47 @@ fn cmd_transpile(project: &Path, targets: &[String]) -> Result<()> {
     };
     let outputs = transpile_project_paths(project, &target_refs)
         .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    if let Some(dir) = out_dir {
+        std::fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
+    }
     for out in outputs {
         for art in &out.artifacts {
-            println!("# target={} file={}", out.target, art.path);
-            println!("{}", art.content);
+            if let Some(dir) = out_dir {
+                let path = dir.join(&art.path);
+                std::fs::write(&path, &art.content)
+                    .with_context(|| path.display().to_string())?;
+                if let Some(map) = &art.line_map {
+                    let map_path = path.with_extension("line_map.json");
+                    let data = serde_json::to_string_pretty(map)?;
+                    std::fs::write(&map_path, data)
+                        .with_context(|| map_path.display().to_string())?;
+                }
+                println!("{}", path.display());
+            } else {
+                println!("# target={} file={}", out.target, art.path);
+                println!("{}", art.content);
+            }
         }
     }
     Ok(())
 }
 
-fn cmd_init(dir: &Path, graph_name: &str, devlog_example: bool, ir_smoke_example: bool) -> Result<()> {
+fn cmd_init(
+    dir: &Path,
+    graph_name: &str,
+    devlog_example: bool,
+    ir_smoke_example: bool,
+    blender_smoke_example: bool,
+) -> Result<()> {
     std::fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
-    let (proj, mut graph, graph_file, proj_file) = if ir_smoke_example {
+    let (proj, mut graph, graph_file, proj_file) = if blender_smoke_example {
+        (
+            blender_smoke_project(),
+            blender_smoke_graph(),
+            "blender_smoke.3vpl".to_string(),
+            "blender_smoke.3vplproj".to_string(),
+        )
+    } else if ir_smoke_example {
         (
             ir_smoke_project(),
             ir_smoke_graph(),
@@ -173,7 +221,7 @@ fn cmd_init(dir: &Path, graph_name: &str, devlog_example: bool, ir_smoke_example
         };
         (minimal_project(&gf), empty_graph("new_graph"), gf, pf)
     };
-    if ir_smoke_example {
+    if ir_smoke_example || blender_smoke_example {
         sync_graph_from_ir(&mut graph).map_err(|e| anyhow::anyhow!(e))?;
     }
     let graph_path = dir.join(&graph_file);

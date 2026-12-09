@@ -1,0 +1,585 @@
+{
+  "graph_version": "0.3.0",
+  "id": "blender_smoke",
+  "nodes": [
+    {
+      "node_id": "on_tick",
+      "symbol_id": "OnTick",
+      "glyph_ref": {
+        "cache_key": "adbb8e78686419e6877da94b6c784418e6d9a13515386ccccd8ed0ec28cf0afa",
+        "glb": ".atomic/cache/glyphs/ad/adbb8e78686419e6877da94b6c784418e6d9a13515386ccccd8ed0ec28cf0afa/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/ad/adbb8e78686419e6877da94b6c784418e6d9a13515386ccccd8ed0ec28cf0afa/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "on_tick_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "on_tick_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "ir": {
+        "exec_outbound": [
+          {
+            "from_port_id": "on_tick_exec_out",
+            "to_node_id": "get_object",
+            "to_port_id": "get_object_exec_in"
+          }
+        ],
+        "ir_version": "0.3.0",
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    },
+    {
+      "node_id": "amplitude",
+      "symbol_id": "F32Literal",
+      "glyph_ref": {
+        "cache_key": "25c636699f770cc96bdd0eea7b5878728cb308215eeab3f161580f50957d9bc7",
+        "glb": ".atomic/cache/glyphs/25/25c636699f770cc96bdd0eea7b5878728cb308215eeab3f161580f50957d9bc7/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/25/25c636699f770cc96bdd0eea7b5878728cb308215eeab3f161580f50957d9bc7/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "amplitude_read_in",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "read"
+        },
+        {
+          "port_id": "amplitude_out",
+          "role": "method_return_out",
+          "pole": "bottom",
+          "ring": "outer",
+          "direction": "out",
+          "type_ref": "f32",
+          "member_id": "read",
+          "paired_port_id": "amplitude_read_in"
+        },
+        {
+          "port_id": "amplitude_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "amplitude_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "ir": {
+        "ir_version": "0.3.0",
+        "methods": [
+          {
+            "body": [
+              {
+                "op": "const_f32",
+                "op_id": "amp_const",
+                "value": 0.11999999731779099
+              }
+            ],
+            "invoke_port_id": "amplitude_read_in",
+            "method_id": "read",
+            "return_port_id": "amplitude_out",
+            "return_type": "f32",
+            "subgraph_id": "amplitude_read"
+          }
+        ],
+        "outbound_wires": [
+          {
+            "edge_kind": "data",
+            "from_port_id": "amplitude_out",
+            "to_node_id": "scale",
+            "to_port_id": "scale_amplitude_in"
+          }
+        ],
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    },
+    {
+      "node_id": "get_object",
+      "symbol_id": "GetObject",
+      "glyph_ref": {
+        "cache_key": "d6046042975dfff0a91f765131986618b4d7a970f65160c20e974bb6fc21ebe0",
+        "glb": ".atomic/cache/glyphs/d6/d6046042975dfff0a91f765131986618b4d7a970f65160c20e974bb6fc21ebe0/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/d6/d6046042975dfff0a91f765131986618b4d7a970f65160c20e974bb6fc21ebe0/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "get_object_out",
+          "role": "property_get_out",
+          "pole": "bottom",
+          "ring": "outer",
+          "direction": "out",
+          "type_ref": "object",
+          "member_id": "object"
+        },
+        {
+          "port_id": "get_object_invoke",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "on_exec"
+        },
+        {
+          "port_id": "get_object_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "get_object_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "host_binding": {
+        "binding_id": "lab_blender"
+      },
+      "ir": {
+        "exec_outbound": [
+          {
+            "from_port_id": "get_object_exec_out",
+            "to_node_id": "ping",
+            "to_port_id": "ping_exec_in"
+          }
+        ],
+        "ir_version": "0.3.0",
+        "methods": [
+          {
+            "body": [
+              {
+                "api_symbol": "get_object",
+                "args": [],
+                "binding_id": "lab_blender",
+                "op": "foreign_call",
+                "op_id": "fc_get",
+                "results": [
+                  "object"
+                ]
+              }
+            ],
+            "invoke_port_id": "get_object_invoke",
+            "method_id": "on_exec",
+            "return_type": "void",
+            "subgraph_id": "get_object_on_exec"
+          }
+        ],
+        "outbound_wires": [
+          {
+            "edge_kind": "data",
+            "from_port_id": "get_object_out",
+            "to_node_id": "ping",
+            "to_port_id": "ping_object_in"
+          },
+          {
+            "edge_kind": "data",
+            "from_port_id": "get_object_out",
+            "to_node_id": "scale",
+            "to_port_id": "scale_object_in"
+          }
+        ],
+        "properties": [
+          {
+            "getter_port_id": "get_object_out",
+            "member_id": "object",
+            "value_type": "object"
+          }
+        ],
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    },
+    {
+      "node_id": "ping",
+      "symbol_id": "SetCustomProperty",
+      "glyph_ref": {
+        "cache_key": "785af37824583b963726f32ded25394b4ba2d3cedabc1a3c5c43070f3819a467",
+        "glb": ".atomic/cache/glyphs/78/785af37824583b963726f32ded25394b4ba2d3cedabc1a3c5c43070f3819a467/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/78/785af37824583b963726f32ded25394b4ba2d3cedabc1a3c5c43070f3819a467/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "ping_object_in",
+          "role": "property_set_in",
+          "pole": "top",
+          "ring": "outer",
+          "direction": "in",
+          "type_ref": "object",
+          "member_id": "object"
+        },
+        {
+          "port_id": "ping_invoke",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "on_exec"
+        },
+        {
+          "port_id": "ping_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "ping_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "host_binding": {
+        "binding_id": "lab_blender"
+      },
+      "ir": {
+        "exec_outbound": [
+          {
+            "from_port_id": "ping_exec_out",
+            "to_node_id": "scale",
+            "to_port_id": "scale_exec_in"
+          }
+        ],
+        "ir_version": "0.3.0",
+        "methods": [
+          {
+            "body": [
+              {
+                "api_symbol": "tick_ping_pong_sign",
+                "args": [
+                  "object"
+                ],
+                "binding_id": "lab_blender",
+                "op": "foreign_call",
+                "op_id": "fc_ping"
+              }
+            ],
+            "invoke_port_id": "ping_invoke",
+            "method_id": "on_exec",
+            "params": [
+              {
+                "name": "object",
+                "ty": "object"
+              }
+            ],
+            "return_type": "void",
+            "subgraph_id": "ping_on_exec"
+          }
+        ],
+        "properties": [
+          {
+            "member_id": "object",
+            "setter_port_id": "ping_object_in",
+            "value_type": "object"
+          }
+        ],
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    },
+    {
+      "node_id": "scale",
+      "symbol_id": "PingPongScale",
+      "glyph_ref": {
+        "cache_key": "d265546a8408644bdf769950736c2e3f4466997bf91cff145cf8bc147ba2e45c",
+        "glb": ".atomic/cache/glyphs/d2/d265546a8408644bdf769950736c2e3f4466997bf91cff145cf8bc147ba2e45c/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/d2/d265546a8408644bdf769950736c2e3f4466997bf91cff145cf8bc147ba2e45c/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "scale_object_in",
+          "role": "property_set_in",
+          "pole": "top",
+          "ring": "outer",
+          "direction": "in",
+          "type_ref": "object",
+          "member_id": "object"
+        },
+        {
+          "port_id": "scale_amplitude_in",
+          "role": "property_set_in",
+          "pole": "top",
+          "ring": "outer",
+          "direction": "in",
+          "type_ref": "f32",
+          "member_id": "amplitude"
+        },
+        {
+          "port_id": "scale_invoke",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "on_exec"
+        },
+        {
+          "port_id": "scale_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "scale_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "host_binding": {
+        "binding_id": "lab_blender"
+      },
+      "ir": {
+        "exec_outbound": [
+          {
+            "from_port_id": "scale_exec_out",
+            "to_node_id": "log",
+            "to_port_id": "log_exec_in"
+          }
+        ],
+        "ir_version": "0.3.0",
+        "methods": [
+          {
+            "body": [
+              {
+                "api_symbol": "apply_uniform_ping_pong_scale",
+                "args": [
+                  "object",
+                  "amplitude"
+                ],
+                "binding_id": "lab_blender",
+                "op": "foreign_call",
+                "op_id": "fc_scale"
+              }
+            ],
+            "invoke_port_id": "scale_invoke",
+            "method_id": "on_exec",
+            "params": [
+              {
+                "name": "object",
+                "ty": "object"
+              },
+              {
+                "name": "amplitude",
+                "ty": "f32"
+              }
+            ],
+            "return_type": "void",
+            "subgraph_id": "scale_on_exec"
+          }
+        ],
+        "properties": [
+          {
+            "member_id": "object",
+            "setter_port_id": "scale_object_in",
+            "value_type": "object"
+          },
+          {
+            "member_id": "amplitude",
+            "setter_port_id": "scale_amplitude_in",
+            "value_type": "f32"
+          }
+        ],
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    },
+    {
+      "node_id": "log",
+      "symbol_id": "Log",
+      "glyph_ref": {
+        "cache_key": "661a1ae65dd0e3b6b8b6c07cc1c165e32718dbd50bc5fe1c1b5ea05842e49f04",
+        "glb": ".atomic/cache/glyphs/66/661a1ae65dd0e3b6b8b6c07cc1c165e32718dbd50bc5fe1c1b5ea05842e49f04/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/66/661a1ae65dd0e3b6b8b6c07cc1c165e32718dbd50bc5fe1c1b5ea05842e49f04/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "log_invoke",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "on_exec"
+        },
+        {
+          "port_id": "log_exec_in",
+          "role": "exec_in",
+          "pole": "top",
+          "ring": "center",
+          "direction": "in",
+          "type_ref": "exec",
+          "member_id": "exec"
+        },
+        {
+          "port_id": "log_exec_out",
+          "role": "exec_out",
+          "pole": "bottom",
+          "ring": "center",
+          "direction": "out",
+          "type_ref": "exec",
+          "member_id": "exec"
+        }
+      ],
+      "host_binding": {
+        "binding_id": "lab_blender"
+      },
+      "ir": {
+        "ir_version": "0.3.0",
+        "methods": [
+          {
+            "body": [
+              {
+                "api_symbol": "log_tick",
+                "args": [
+                  "\"ping-pong tick\""
+                ],
+                "binding_id": "lab_blender",
+                "op": "foreign_call",
+                "op_id": "fc_log"
+              }
+            ],
+            "invoke_port_id": "log_invoke",
+            "method_id": "on_exec",
+            "return_type": "void",
+            "subgraph_id": "log_on_exec"
+          }
+        ],
+        "runtime_multiplicity": 1
+      },
+      "runtime_multiplicity": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node_id": "on_tick",
+        "port_id": "on_tick_exec_out"
+      },
+      "to": {
+        "node_id": "get_object",
+        "port_id": "get_object_exec_in"
+      },
+      "edge_kind": "exec"
+    },
+    {
+      "from": {
+        "node_id": "amplitude",
+        "port_id": "amplitude_out"
+      },
+      "to": {
+        "node_id": "scale",
+        "port_id": "scale_amplitude_in"
+      },
+      "edge_kind": "data"
+    },
+    {
+      "from": {
+        "node_id": "get_object",
+        "port_id": "get_object_out"
+      },
+      "to": {
+        "node_id": "ping",
+        "port_id": "ping_object_in"
+      },
+      "edge_kind": "data"
+    },
+    {
+      "from": {
+        "node_id": "get_object",
+        "port_id": "get_object_out"
+      },
+      "to": {
+        "node_id": "scale",
+        "port_id": "scale_object_in"
+      },
+      "edge_kind": "data"
+    },
+    {
+      "from": {
+        "node_id": "get_object",
+        "port_id": "get_object_exec_out"
+      },
+      "to": {
+        "node_id": "ping",
+        "port_id": "ping_exec_in"
+      },
+      "edge_kind": "exec"
+    },
+    {
+      "from": {
+        "node_id": "ping",
+        "port_id": "ping_exec_out"
+      },
+      "to": {
+        "node_id": "scale",
+        "port_id": "scale_exec_in"
+      },
+      "edge_kind": "exec"
+    },
+    {
+      "from": {
+        "node_id": "scale",
+        "port_id": "scale_exec_out"
+      },
+      "to": {
+        "node_id": "log",
+        "port_id": "log_exec_in"
+      },
+      "edge_kind": "exec"
+    }
+  ],
+  "dialect": "universal_ir"
+}

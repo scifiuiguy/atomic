@@ -440,7 +440,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <p><b>Gate:</b></p>
 <ul>
 <li>[x] <code>ir_smoke</code> transpiles to <code>stub_py</code>; <code>cargo test</code> green.</li>
-<li>[ ] Tag <code>v0.3.0</code> after CI on <code>main</code>.</li>
+<li>[x] Tag <code>v0.3.0</code> after CI on <code>main</code>.</li>
 </ul>
 <p><b>Out of scope:</b> editor, <code>CLUSTER_LAYOUT</code> rendering, WASM, real host execution.</p>
 
@@ -457,19 +457,21 @@ All items must pass on the <b>prototype hardware</b> target:
 <p><b>Goal:</b> Prove deep host API path (script injection, not WASM FFI).</p>
 
 <ul>
-<li>[ ] <b>Task 4.1: <code>python_bpy</code> backend</b>
+<li>[x] <b>Task 4.1: <code>python_bpy</code> backend</b>
 <ul>
-<li>[ ] Minimal nodes: <code>OnTick</code>, <code>GetObject</code>, <code>SetCustomProperty</code>, <code>Log</code>.</li>
-<li>[ ] Emit runnable <code>*_behavior.py</code> from IR.</li>
+<li>[x] Minimal nodes: <code>OnTick</code>, <code>GetObject</code>, <code>SetCustomProperty</code>, <code>Log</code> (+ <code>F32Literal</code>, <code>PingPongScale</code> on <code>blender_smoke</code>).</li>
+<li>[x] Emit runnable <code>*_behavior.py</code> from IR (tick driver).</li>
+<li>[x] <code>schemas/blender_symbols.json</code> catalog.</li>
 </ul></li>
-<li>[ ] <b>Task 4.2: Main-thread contract</b>
+<li>[x] <b>Task 4.2: Main-thread contract</b>
 <ul>
-<li>[ ] Document queue semantics (<code>bpy.app.timers</code>) in <code>docs/HOST_THREADING.md</code>.</li>
-<li>[ ] Agent-side scheduler interface (no VM yet — run script in dev Blender on host if needed).</li>
+<li>[x] Document queue semantics (<code>bpy.app.timers</code>) in <code>docs/HOST_THREADING.md</code>.</li>
+<li>[x] <code>tools/blender_atomic</code> add-on loads behavior script locally (0.8 agent IPC later).</li>
 </ul></li>
-<li>[ ] <b>Task 4.3: Tests</b>
+<li>[x] <b>Task 4.3: Tests</b>
 <ul>
-<li>[ ] Headless bpy unavailable in CI → optional job or mocked bpy surface; at minimum golden output tests.</li>
+<li>[x] Golden <code>python_bpy</code> output; no headless bpy in CI.</li>
+<li>[x] <code>atomic transpile --out-dir</code>.</li>
 </ul></li>
 </ul>
 
@@ -497,7 +499,7 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> manual run in Blender executes generated script; tag <code>v0.4.0</code>.</p>
+<p><b>Gate:</b> manual run in Blender executes generated script (<code>docs/dev/BLENDER_SMOKE.md</code>); tag <code>v0.4.0</code> after pass.</p>
 
 </details>
 </blockquote>

@@ -20,4 +20,5 @@ pub use width::{
 
 pub const IR_VERSION: &str = "0.3.0";
 
+pub mod blender_smoke;
 pub mod smoke;

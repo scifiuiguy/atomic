@@ -1,13 +1,17 @@
-//! Transpiler registry and backends (Phase 0.3).
+//! Transpiler registry and backends (Phase 0.3–0.4).
 
+mod catalog;
+mod python_bpy;
 mod registry;
 mod stub_py;
+mod tick_plan;
 mod universal_ir;
 
 pub use registry::{
     transpile_project, transpile_project_paths, Registry, TranspileError, TranspileOutput,
     TranspileRequest,
 };
+pub use python_bpy::PythonBpyBackend;
 pub use stub_py::StubPyBackend;
 pub use universal_ir::UniversalIrBackend;
 

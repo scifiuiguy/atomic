@@ -26,30 +26,25 @@ impl TranspileBackend for StubPyBackend {
         lines.push(format!("# project graph: {}", proj.vpl_graph_file));
         lines.push(String::new());
 
-        let mut line_no = 4u32;
         for sg in subgraphs {
             lines.push(format!(
                 "# --- method subgraph {} / {} / {} ---",
                 sg.node_id, sg.method_id, sg.subgraph_id
             ));
-            line_no += 1;
             for op in &sg.body_ops {
                 let text = format_op(op);
                 lines.push(format!("# op: {text}"));
                 line_map.push(LineMapEntry {
                     op_id: op.op_id().to_string(),
-                    line: line_no,
+                    line: lines.len() as u32,
                 });
-                line_no += 1;
             }
             lines.push(String::new());
-            line_no += 1;
         }
 
         if subgraphs.is_empty() {
             for node in &graph.nodes {
                 lines.push(format!("# node {} ({})", node.node_id, node.symbol_id));
-                line_no += 1;
             }
         }
 

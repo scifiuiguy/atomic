@@ -6,9 +6,10 @@ use atomic_ir::{normalize_graph_ir, sync_graph_from_ir, IrError, NodeIr};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::python_bpy::PythonBpyBackend;
 use crate::stub_py::StubPyBackend;
 use crate::universal_ir::UniversalIrBackend;
-use crate::{TARGET_PYTHON_BPY, TARGET_STUB_PY, TARGET_UNIVERSAL_IR};
+use crate::{TARGET_STUB_PY, TARGET_UNIVERSAL_IR};
 
 #[derive(Debug, Error)]
 pub enum TranspileError {
@@ -18,7 +19,7 @@ pub enum TranspileError {
     Ir(#[from] IrError),
 }
 
-fn err(s: impl Into<String>) -> TranspileError {
+pub(crate) fn err(s: impl Into<String>) -> TranspileError {
     TranspileError::Msg(s.into())
 }
 
@@ -71,6 +72,7 @@ impl Registry {
         };
         r.register(Arc::new(UniversalIrBackend));
         r.register(Arc::new(StubPyBackend));
+        r.register(Arc::new(PythonBpyBackend));
         r
     }
 
@@ -79,11 +81,6 @@ impl Registry {
     }
 
     pub fn get(&self, target: &str) -> Result<Arc<dyn TranspileBackend>, TranspileError> {
-        if target == TARGET_PYTHON_BPY {
-            return Err(err(
-                "python_bpy backend not implemented until Phase 0.4; use stub_py",
-            ));
-        }
         self.backends
             .get(target)
             .cloned()

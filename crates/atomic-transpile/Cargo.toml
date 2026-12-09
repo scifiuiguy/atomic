@@ -8,6 +8,7 @@ description = "Transpiler backends and registry (Phase 0.3)"
 
 [dependencies]
 atomic-graph = { path = "../atomic-graph" }
+atomic-glyphs = { path = "../atomic-glyphs" }
 atomic-ir = { path = "../atomic-ir" }
 anyhow = { workspace = true }
 serde = { workspace = true }

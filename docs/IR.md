@@ -92,7 +92,9 @@ Same IR, multiple text emitters—never a separate IR copy per host.
 
 ## Stub backend (gate)
 
-**`stub_py`:** fixed target emitting annotated **Python-shaped header** + comments (not runnable Blender code) and **line map** JSON for telemetry—implements Phase 0.3 gate before real `python_bpy` in 0.4.
+**`stub_py`:** annotated Python-shaped header + comments (not runnable Blender code) and **line map** JSON.
+
+**`python_bpy`:** runnable `*_behavior.py` tick driver (`bpy.app.timers`), exec walk + data wires; symbols in [`schemas/blender_symbols.json`](../schemas/blender_symbols.json). Gate sample: `devlog/samples/blender_smoke.*`.
 
 ## Related
 

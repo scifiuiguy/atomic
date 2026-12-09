@@ -1,0 +1,82 @@
+{
+  "catalog_version": "0.1.0",
+  "blender_version": "4.3",
+  "custom_properties": {
+    "ping_pong_sign": "atomic_ping_pong_sign",
+    "ping_pong_interval_s": "atomic_ping_pong_interval_s"
+  },
+  "default_object_name": "Cube",
+  "ping_pong_interval_s": 0.5,
+  "amplitude_default": 0.12,
+  "api_symbols": {
+    "get_object": {
+      "symbol_ids": ["GetObject"],
+      "result_var": "object",
+      "python_call": "_atomic_get_object()"
+    },
+    "tick_ping_pong_sign": {
+      "symbol_ids": ["SetCustomProperty"],
+      "args": ["object"],
+      "python_call": "_atomic_tick_ping_pong_sign({object})"
+    },
+    "apply_uniform_ping_pong_scale": {
+      "symbol_ids": ["PingPongScale"],
+      "args": ["object", "amplitude"],
+      "python_call": "_atomic_apply_uniform_ping_pong_scale({object}, {amplitude})"
+    },
+    "log_tick": {
+      "symbol_ids": ["Log"],
+      "args": ["message"],
+      "python_call": "_atomic_log({message})"
+    }
+  },
+  "helpers_python": [
+    "import bpy",
+    "",
+    "_PING_PONG_INTERVAL = 0.5",
+    "_CP_SIGN = \"atomic_ping_pong_sign\"",
+    "_CP_INTERVAL = \"atomic_ping_pong_interval_s\"",
+    "_DEFAULT_OBJECT = \"Cube\"",
+    "",
+    "def _atomic_ensure_custom_props(obj):",
+    "    if _CP_SIGN not in obj:",
+    "        obj[_CP_SIGN] = 1.0",
+    "    if _CP_INTERVAL not in obj:",
+    "        obj[_CP_INTERVAL] = _PING_PONG_INTERVAL",
+    "",
+    "def _atomic_get_object():",
+    "    obj = bpy.data.objects.get(_DEFAULT_OBJECT)",
+    "    if obj is None:",
+    "        obj = bpy.context.view_layer.objects.active",
+    "    if obj is None:",
+    "        raise RuntimeError(\"atomic: no target object\")",
+    "    _atomic_ensure_custom_props(obj)",
+    "    return obj",
+    "",
+    "def _atomic_tick_ping_pong_sign(obj):",
+    "    # Main-thread only (see HOST_THREADING.md). Flip sign on interval.",
+    "    _atomic_ensure_custom_props(obj)",
+    "    import time",
+    "    now = time.time()",
+    "    last = obj.get(\"_atomic_last_flip_ts\", 0.0)",
+    "    interval = float(obj.get(_CP_INTERVAL, _PING_PONG_INTERVAL))",
+    "    if now - last >= interval:",
+    "        sign = float(obj.get(_CP_SIGN, 1.0))",
+    "        obj[_CP_SIGN] = -sign if sign >= 0 else 1.0",
+    "        obj[\"_atomic_last_flip_ts\"] = now",
+    "",
+    "def _atomic_apply_uniform_ping_pong_scale(obj, amplitude):",
+    "    _atomic_ensure_custom_props(obj)",
+    "    sign = float(obj.get(_CP_SIGN, 1.0))",
+    "    amp = float(amplitude)",
+    "    factor = 1.0 + sign * amp",
+    "    obj.scale = (factor, factor, factor)",
+    "    try:",
+    "        obj.update_tag()",
+    "    except Exception:",
+    "        pass",
+    "",
+    "def _atomic_log(message):",
+    "    print(f\"[atomic] {message}\")"
+  ]
+}

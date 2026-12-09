@@ -1,0 +1,16 @@
+{
+  "project_version": "1.0",
+  "vpl_graph_file": "blender_smoke.3vpl",
+  "language_mode": "universal_ir",
+  "target_bindings": [
+    {
+      "binding_id": "lab_blender",
+      "host_vm": "WinVM_dev",
+      "application": {
+        "name": "Blender",
+        "version": "4.3",
+        "transpile_target": "python_bpy"
+      }
+    }
+  ]
+}
