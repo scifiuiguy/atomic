@@ -59,6 +59,12 @@ enum Commands {
         #[arg(long)]
         out_dir: Option<PathBuf>,
     },
+    /// Bundle graph layout + glyph GLBs for Quest graph preview (tier 2).
+    ExportQuest {
+        project: PathBuf,
+        #[arg(long)]
+        out_dir: Option<PathBuf>,
+    },
 }
 
 fn main() -> Result<()> {
@@ -88,6 +94,9 @@ fn main() -> Result<()> {
             target,
             out_dir,
         } => cmd_transpile(&project, &target, out_dir.as_deref()),
+        Commands::ExportQuest { project, out_dir } => {
+            cmd_export_quest(&project, out_dir.as_deref())
+        }
     }
 }
 
@@ -146,6 +155,26 @@ fn cmd_lower(path: &Path, write: bool) -> Result<()> {
         save_vpl(path, &graph)?;
     }
     println!("ok: {} nodes, {} edges", graph.nodes.len(), graph.edges.len());
+    Ok(())
+}
+
+fn cmd_export_quest(project: &Path, out_dir: Option<&Path>) -> Result<()> {
+    use atomic_editor::{
+        quest_export::{default_quest_out_dir, export_quest_bundle},
+        EditorSession,
+    };
+    let mut session = EditorSession::open(project)?;
+    session.layout_cluster()?;
+    let dir = out_dir
+        .map(PathBuf::from)
+        .unwrap_or_else(|| default_quest_out_dir(project));
+    let export = export_quest_bundle(&mut session, &dir)?;
+    session.save()?;
+    println!(
+        "{}",
+        dir.join("graph_export.json").display()
+    );
+    println!("cluster={} hulls={}", export.cluster_id, export.hulls.len());
     Ok(())
 }
 

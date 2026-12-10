@@ -2,6 +2,15 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
+## v0.5.0 (Phase 0.5 — in progress)
+
+| Component | Notes |
+|-----------|--------|
+| Workspace | **0.5.0**; `atomic-layout`, `atomic-editor`, `atomic export-quest` |
+| MCP | `layout_cluster`, `apply_layout`, `add_node`, `connect_nodes` |
+| Quest | Export bundle `graph_export.json` + `glyphs/`; Unity player under `quest/` (greenfield) |
+| Desktop | `atomic-editor` wgpu shell (pulse-driven viewport; full hull draw in progress) |
+
 ## v0.4.0 (Phase 0.4)
 
 | Component | Notes |

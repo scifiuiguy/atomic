@@ -1,4 +1,6 @@
 use crate::glb_mesh::GlbMesh;
+use crate::graph_scene::GraphScene;
+use crate::hull_v1::append_dome_mesh;
 use anyhow::{Context, Result};
 use std::path::Path;
 
@@ -46,7 +48,145 @@ pub fn render_cluster(
         );
     }
 
-  // Dark gradient background
+    paint_background(&mut color, &depth, w, h);
+    color
+}
+
+/// Fixed cluster camera bearing (radians). Halos stay world-aligned; only cores spin in GIF captures.
+pub const GRAPH_CAMERA_YAW: f32 = 0.52;
+
+/// Graph instances with `hull_v1` chrome, port domes, and data splines.
+/// `instance_core_yaws`: per-instance rotation (rad) about vertical exec axis through `offset`; halos/domest stay fixed.
+pub fn render_graph(
+    scene: &GraphScene,
+    width: u32,
+    height: u32,
+    camera_yaw: f32,
+    zoom: f32,
+    instance_core_yaws: &[f32],
+) -> Vec<u8> {
+    let w = width as usize;
+    let h = height as usize;
+    let mut color = vec![0u8; w * h * 4];
+    let mut depth = vec![f32::INFINITY; w * h];
+
+    let (center, radius) = graph_bounding_sphere(scene);
+    let aspect = width as f32 / height as f32;
+    let zoom = zoom.clamp(0.5, 3.0);
+    let dist = camera_distance(radius, aspect, FOV_Y, 1.15) / zoom;
+    let (sy, cy) = camera_yaw.sin_cos();
+    let eye = [
+        center[0] + sy * dist,
+        center[1] + radius * 0.5,
+        center[2] + cy * dist,
+    ];
+    let target = center;
+    let up = [0.0, 1.0, 0.0];
+
+    for (ii, inst) in scene.instances.iter().enumerate() {
+        let o = inst.offset;
+        let core_yaw = instance_core_yaws.get(ii).copied().unwrap_or(0.0);
+        for seg in &inst.hull.lines {
+            let a = add3(seg.a, o);
+            let b = add3(seg.b, o);
+            draw_line_3d(
+                &mut color,
+                &mut depth,
+                a,
+                b,
+                seg.color,
+                eye,
+                target,
+                up,
+                FOV_Y,
+                w,
+                h,
+            );
+        }
+        let core_scale = instance_core_scale(&inst.core);
+        draw_mesh_core_in_hull(
+            &mut color,
+            &mut depth,
+            &inst.core,
+            o,
+            core_scale,
+            core_yaw,
+            eye,
+            target,
+            up,
+            FOV_Y,
+            w,
+            h,
+        );
+        for dome in &inst.hull.domes {
+            let mut pos = Vec::new();
+            let mut idx = Vec::new();
+            append_dome_mesh(&mut pos, &mut idx, dome.center, dome.radius);
+            let mesh = GlbMesh {
+                positions: pos,
+                indices: idx,
+                color: dome.color,
+            };
+            draw_mesh(
+                &mut color,
+                &mut depth,
+                &mesh,
+                o,
+                eye,
+                target,
+                up,
+                FOV_Y,
+                w,
+                h,
+            );
+        }
+    }
+
+    paint_background(&mut color, &depth, w, h);
+    color
+}
+
+fn add3(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+fn instance_core_scale(mesh: &GlbMesh) -> f32 {
+    use crate::hull_v1::{INSTANCE_CORE_SCALE, HULL_HALF_H, RING_Y_OFF};
+    let target = INSTANCE_CORE_SCALE;
+    let inner_span_y = 2.0 * (HULL_HALF_H - RING_Y_OFF) - crate::hull_v1::CORE_MARGIN_Y * 2.0;
+    let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
+    for p in &mesh.positions {
+        for axis in 0..3 {
+            min[axis] = min[axis].min(p[axis]);
+            max[axis] = max[axis].max(p[axis]);
+        }
+    }
+    let ext = [
+        max[0] - min[0],
+        max[1] - min[1],
+        max[2] - min[2],
+    ];
+    let max_ext = ext[0].max(ext[1]).max(ext[2]);
+    if max_ext < 1e-6 {
+        return target;
+    }
+    let fit_y = inner_span_y / max_ext;
+    target.min(fit_y)
+}
+
+fn graph_bounding_sphere(scene: &GraphScene) -> ([f32; 3], f32) {
+    let meshes: Vec<(&GlbMesh, [f32; 3])> = scene
+        .instances
+        .iter()
+        .map(|i| (&i.core, i.offset))
+        .collect();
+    if meshes.is_empty() {
+        return ([0.0, 0.0, 0.0], 0.2);
+    }
+    cluster_bounding_sphere(&meshes)
+}
+
+fn paint_background(color: &mut [u8], depth: &[f32], w: usize, h: usize) {
     for y in 0..h {
         for x in 0..w {
             let i = (y * w + x) * 4;
@@ -59,8 +199,82 @@ pub fn render_cluster(
             }
         }
     }
+}
 
-    color
+fn draw_line_3d(
+    color: &mut [u8],
+    depth: &mut [f32],
+    a: [f32; 3],
+    b: [f32; 3],
+    rgba: [f32; 4],
+    eye: [f32; 3],
+    target: [f32; 3],
+    up: [f32; 3],
+    fovy: f32,
+    w: usize,
+    h: usize,
+) {
+    let view = look_at(eye, target, up);
+    let aspect = w as f32 / h as f32;
+    let far = (eye[0] - target[0]).hypot(eye[2] - target[2]).max(eye[1] - target[1]) + 2.0;
+    let proj = perspective(fovy, aspect, 0.02, far.max(5.0));
+    let va = transform_point(mul_mat4(proj, view), a);
+    let vb = transform_point(mul_mat4(proj, view), b);
+    let steps = 24;
+    for s in 0..steps {
+        let t0 = s as f32 / steps as f32;
+        let t1 = (s + 1) as f32 / steps as f32;
+        let p0 = [
+            a[0] + (b[0] - a[0]) * t0,
+            a[1] + (b[1] - a[1]) * t0,
+            a[2] + (b[2] - a[2]) * t0,
+        ];
+        let p1 = [
+            a[0] + (b[0] - a[0]) * t1,
+            a[1] + (b[1] - a[1]) * t1,
+            a[2] + (b[2] - a[2]) * t1,
+        ];
+        let q0 = transform_point(mul_mat4(proj, view), p0);
+        let q1 = transform_point(mul_mat4(proj, view), p1);
+        let _ = (va, vb);
+        raster_line_segment(color, depth, q0, q1, rgba, w, h);
+    }
+}
+
+fn raster_line_segment(
+    color: &mut [u8],
+    depth: &mut [f32],
+    a: [f32; 3],
+    b: [f32; 3],
+    rgba: [f32; 4],
+    w: usize,
+    h: usize,
+) {
+    let ax = (a[0] * 0.5 + 0.5) * w as f32;
+    let ay = (-a[1] * 0.5 + 0.5) * h as f32;
+    let bx = (b[0] * 0.5 + 0.5) * w as f32;
+    let by = (-b[1] * 0.5 + 0.5) * h as f32;
+    let steps = ((bx - ax).hypot(by - ay)).ceil() as i32;
+    let steps = steps.clamp(1, 128);
+    for i in 0..=steps {
+        let t = i as f32 / steps as f32;
+        let x = (ax + (bx - ax) * t).round() as i32;
+        let y = (ay + (by - ay) * t).round() as i32;
+        if x < 0 || y < 0 || x >= w as i32 || y >= h as i32 {
+            continue;
+        }
+        let z = a[2] + (b[2] - a[2]) * t;
+        let idx = y as usize * w + x as usize;
+        if z < depth[idx] {
+            depth[idx] = z;
+            let i4 = idx * 4;
+            let r = (rgba[0] * 255.0) as u8;
+            let g = (rgba[1] * 255.0) as u8;
+            let bl = (rgba[2] * 255.0) as u8;
+            let al = (rgba[3] * 255.0) as u8;
+            blend_px(&mut color[i4..i4 + 4], r, g, bl, al);
+        }
+    }
 }
 
 fn cluster_bounding_sphere(meshes: &[(&GlbMesh, [f32; 3])]) -> ([f32; 3], f32) {
@@ -114,11 +328,48 @@ fn draw_mesh(
     w: usize,
     h: usize,
 ) {
+    draw_mesh_scaled(color, depth, mesh, offset, 1.0, eye, target, up, fovy, w, h);
+}
+
+fn draw_mesh_scaled(
+    color: &mut [u8],
+    depth: &mut [f32],
+    mesh: &GlbMesh,
+    offset: [f32; 3],
+    scale: f32,
+    eye: [f32; 3],
+    target: [f32; 3],
+    up: [f32; 3],
+    fovy: f32,
+    w: usize,
+    h: usize,
+) {
+    draw_mesh_core_in_hull(
+        color, depth, mesh, offset, scale, 0.0, eye, target, up, fovy, w, h,
+    );
+}
+
+/// Class origami inside hull: scale, yaw about vertical axis through `offset`, then translate.
+fn draw_mesh_core_in_hull(
+    color: &mut [u8],
+    depth: &mut [f32],
+    mesh: &GlbMesh,
+    offset: [f32; 3],
+    scale: f32,
+    core_yaw: f32,
+    eye: [f32; 3],
+    target: [f32; 3],
+    up: [f32; 3],
+    fovy: f32,
+    w: usize,
+    h: usize,
+) {
     let view = look_at(eye, target, up);
     let aspect = w as f32 / h as f32;
     let far = (eye[0] - target[0]).hypot(eye[2] - target[2]).max(eye[1] - target[1]) + 2.0;
     let proj = perspective(fovy, aspect, 0.02, far.max(5.0));
     let light = normalize([0.4, 0.8, 0.3]);
+    let (yaw_s, yaw_c) = core_yaw.sin_cos();
 
     for tri in mesh.indices.chunks(3) {
         if tri.len() < 3 {
@@ -126,11 +377,14 @@ fn draw_mesh(
         }
         let mut ndc = [[0f32; 3]; 3];
         for (j, &idx) in tri.iter().enumerate() {
-            let mut p = mesh.positions[idx as usize];
-            p[0] += offset[0];
-            p[1] += offset[1];
-            p[2] += offset[2];
-            let v = transform_point(mul_mat4(proj, view), p);
+            let p = mesh.positions[idx as usize];
+            let lx = p[0] * scale;
+            let ly = p[1] * scale;
+            let lz = p[2] * scale;
+            let rx = yaw_c * lx + yaw_s * lz;
+            let rz = -yaw_s * lx + yaw_c * lz;
+            let world = [rx + offset[0], ly + offset[1], rz + offset[2]];
+            let v = transform_point(mul_mat4(proj, view), world);
             ndc[j] = v;
         }
         let normal = face_normal(ndc[0], ndc[1], ndc[2]);

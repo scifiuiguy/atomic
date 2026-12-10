@@ -15,5 +15,6 @@ anyhow = { workspace = true }
 atomic-graph = { path = "../atomic-graph" }
 atomic-ir = { path = "../atomic-ir" }
 atomic-transpile = { path = "../atomic-transpile" }
+atomic-editor = { path = "../atomic-editor", default-features = false }
 clap = { workspace = true }
 serde_json = { workspace = true }

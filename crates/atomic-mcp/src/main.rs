@@ -1,4 +1,6 @@
-//! MCP stdio server (glyph tools only — Phase 0.1).
+//! MCP stdio server — glyph tools (0.1) + graph editor tools (0.5).
+
+mod graph_tools;
 
 use anyhow::{Context, Result};
 use atomic_glyphs::{
@@ -99,7 +101,7 @@ fn handle_message(msg: &Value) -> Result<Value> {
 }
 
 fn tool_definitions() -> Vec<Value> {
-    vec![
+    let mut tools = vec![
         json!({
             "name": "generate_glyph",
             "description": "Generate forma-backed Atomic node glyph (.glb + .3glyph) into the content-addressed cache.",
@@ -154,7 +156,9 @@ fn tool_definitions() -> Vec<Value> {
                 "required": ["project_path"]
             }
         }),
-    ]
+    ];
+    tools.extend(graph_tools::tool_definitions());
+    tools
 }
 
 fn tool_call(name: &str, args: Value) -> Result<Value> {
@@ -265,6 +269,9 @@ fn tool_call(name: &str, args: Value) -> Result<Value> {
                     "text": serde_json::to_string(&json!({ "status": "ok", "project_path": path }))?
                 }]
             }))
+        }
+        "layout_cluster" | "apply_layout" | "add_node" | "connect_nodes" => {
+            return graph_tools::tool_call(name, args);
         }
         "transpile_project" => {
             let path = args

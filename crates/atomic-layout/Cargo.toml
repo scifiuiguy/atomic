@@ -1,0 +1,15 @@
+[package]
+name = "atomic-layout"
+description = "Cluster micro-layout: flow-tier Y, crossing optimizer, IO gizmos (Phase 0.5)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+atomic-graph.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+atomic-ir = { path = "../atomic-ir" }

@@ -1,4 +1,4 @@
-use crate::style::{tint_for_symbol, GlyphStyle};
+use crate::style::{symbol_hash_u64, tint_for_symbol, GlyphStyle};
 use crate::threeos::ThreeOsGlyphMeta;
 use anyhow::{anyhow, Context, Result};
 use serde_json::{json, Value};
@@ -32,12 +32,57 @@ pub fn inject_threeos_glyph(glb: &[u8], meta: &ThreeOsGlyphMeta) -> Result<Vec<u
     pack_glb(&new_json, bin_chunk.as_deref())
 }
 
-/// Minimal watertight box GLB when forma is unavailable (tests / fallback).
+/// Low-poly icon GLB when forma is unavailable (tests / fallback).
 pub fn fallback_box_glb(symbol_id: &str, style: &GlyphStyle) -> Result<Vec<u8>> {
     let tint = tint_for_symbol(symbol_id, style);
-    let s = 0.04 * style.scale.max(0.35);
+    let h = symbol_hash_u64(symbol_id);
+    let scale = style.scale.max(0.35);
+    let sx = 0.034 * scale * (0.9 + (h % 7) as f32 * 0.02);
+    let sy = 0.042 * scale;
+    let sz = 0.028 * scale * (0.85 + (h % 5) as f32 * 0.03);
+    let mut positions: Vec<[f32; 3]> = Vec::new();
+    let mut indices: Vec<u16> = Vec::new();
+    append_box(&mut positions, &mut indices, [0.0, 0.0, 0.0], [sx, sy, sz]);
+    pack_colored_mesh(&positions, &indices, tint)
+}
+
+fn append_box(
+    positions: &mut Vec<[f32; 3]>,
+    indices: &mut Vec<u16>,
+    center: [f32; 3],
+    half: [f32; 3],
+) {
+    let base = positions.len() as u16;
+    let [cx, cy, cz] = center;
+    let [hx, hy, hz] = half;
+    let verts: [[f32; 3]; 8] = [
+        [cx - hx, cy - hy, cz - hz],
+        [cx + hx, cy - hy, cz - hz],
+        [cx + hx, cy + hy, cz - hz],
+        [cx - hx, cy + hy, cz - hz],
+        [cx - hx, cy - hy, cz + hz],
+        [cx + hx, cy - hy, cz + hz],
+        [cx + hx, cy + hy, cz + hz],
+        [cx - hx, cy + hy, cz + hz],
+    ];
+    positions.extend_from_slice(&verts);
+    let tri: [u16; 36] = [
+        0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 2, 6, 7, 2, 7, 3, 0, 3, 7, 0, 7, 4,
+        1, 5, 6, 1, 6, 2,
+    ];
+    for i in tri {
+        indices.push(base + i);
+    }
+}
+
+fn pack_colored_mesh(
+    positions: &[[f32; 3]],
+    indices: &[u16],
+    tint: [f32; 4],
+) -> Result<Vec<u8>> {
+    let (min, max) = bbox(positions);
     let json = json!({
-        "asset": { "version": "2.0", "generator": "atomic-glyphs-fallback" },
+        "asset": { "version": "2.0", "generator": "atomic-glyphs-fallback-origami" },
         "scene": 0,
         "scenes": [{ "nodes": [0] }],
         "nodes": [{ "mesh": 0 }],
@@ -61,50 +106,46 @@ pub fn fallback_box_glb(symbol_id: &str, style: &GlyphStyle) -> Result<Vec<u8>> 
             {
                 "bufferView": 0,
                 "componentType": 5126,
-                "count": 8,
+                "count": positions.len(),
                 "type": "VEC3",
-                "min": [-s, -s, -s],
-                "max": [s, s, s]
+                "min": [min[0], min[1], min[2]],
+                "max": [max[0], max[1], max[2]]
             },
             {
                 "bufferView": 1,
                 "componentType": 5123,
-                "count": 36,
+                "count": indices.len(),
                 "type": "SCALAR"
             }
         ],
         "bufferViews": [
-            { "buffer": 0, "byteOffset": 0, "byteLength": 96 },
-            { "buffer": 0, "byteOffset": 96, "byteLength": 72 }
+            { "buffer": 0, "byteOffset": 0, "byteLength": positions.len() * 12 },
+            { "buffer": 0, "byteOffset": positions.len() * 12, "byteLength": indices.len() * 2 }
         ],
-        "buffers": [{ "byteLength": 168 }]
+        "buffers": [{ "byteLength": positions.len() * 12 + indices.len() * 2 }]
     });
-
-    let mut bin = Vec::with_capacity(168);
-    let verts: [[f32; 3]; 8] = [
-        [-s, -s, -s],
-        [s, -s, -s],
-        [s, s, -s],
-        [-s, s, -s],
-        [-s, -s, s],
-        [s, -s, s],
-        [s, s, s],
-        [-s, s, s],
-    ];
-    for v in verts {
-        for c in v {
+    let mut bin = Vec::with_capacity(positions.len() * 12 + indices.len() * 2);
+    for p in positions {
+        for c in *p {
             bin.extend_from_slice(&c.to_le_bytes());
         }
     }
-    let indices: [u16; 36] = [
-        0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 2, 6, 7, 2, 7, 3, 0, 3, 7, 0, 7, 4,
-        1, 5, 6, 1, 6, 2,
-    ];
     for i in indices {
         bin.extend_from_slice(&i.to_le_bytes());
     }
-
     pack_glb(&serde_json::to_vec(&json)?, Some(&bin))
+}
+
+fn bbox(positions: &[[f32; 3]]) -> ([f32; 3], [f32; 3]) {
+    let mut min = [f32::MAX; 3];
+    let mut max = [f32::MIN; 3];
+    for p in positions {
+        for i in 0..3 {
+            min[i] = min[i].min(p[i]);
+            max[i] = max[i].max(p[i]);
+        }
+    }
+    (min, max)
 }
 
 fn parse_glb(data: &[u8]) -> Result<(Vec<u8>, Option<Vec<u8>>)> {

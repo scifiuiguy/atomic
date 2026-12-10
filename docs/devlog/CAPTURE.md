@@ -19,11 +19,29 @@ $env:FORMA_BIN = Join-Path $PWD.Path "tools\forma\target\release\forma.exe"
 cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
 ```
 
-## Hero still + orbit GIF
+| Output | What it shows |
+|--------|----------------|
+| `hero.png` / `hero.gif` | **Class icons only** (10 hero `symbol_id`s) — no `hull_v1`; larger default zoom |
+| `spec_cluster.png` | **Instances** — hero archetype cores inside `hull_v1`, halos + port domes; **no static splines** (`--project example.3vplproj`) |
+
+Hero icons use **name-tied archetypes** (wheel→torus, viewport→slab, …), not identical hash primitives.
+
+## Hero still + orbit GIF (class icon grid)
+
+Regenerate glyphs after script changes (cache key includes `class-icon-archetype-v2`):
 
 ```powershell
+cargo run -p atomic-glyph --release -- batch --manifest devlog/samples/glyph_manifest.json
 cargo run -p devlog-viewer --release
 ```
+
+## Spec cluster still (`hull_v1` + halos + splines)
+
+```powershell
+cargo run -p devlog-viewer --release -- --project devlog/samples/example.3vplproj
+```
+
+Writes `devlog/out/spec_cluster.png` (+ optional `spec_cluster.gif` when `ffmpeg` is available). GIF: fixed camera; each instance **origami core** spins on its exec axis; halos and ports stay fixed.
 
 If `ffmpeg` is not on `PATH`:
 

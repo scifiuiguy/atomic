@@ -523,32 +523,32 @@ All items must pass on the <b>prototype hardware</b> target:
 <ul>
 <li>[ ] <b>Task 5.1: Graph engine</b>
 <ul>
-<li>[ ] In-memory model synced to <code>.3vpl</code>; undo stack (minimal).</li>
-<li>[ ] <b>CLUSTER_LAYOUT (priority):</b> four IO spheres; downward-only + internal/external routing; flow-tier Y; center-spine spline dodge; crossing optimizer; per-thread splines + hover highlight (<code>docs/CLUSTER_LAYOUT.md</code>).</li>
-<li>[ ] 3OS billboard hook + <b>focus anchor</b> per cluster; <b>Reveal Reference</b> event path from spline selection.</li>
-<li>[ ] Agent-driven micro layout via <code>atomic-mcp</code> (Task 5.4); macro cluster placement defers to 3OS matrix/collision.</li>
+<li>[x] In-memory model synced to <code>.3vpl</code>; undo stack (minimal, cap 32).</li>
+<li>[~] <b>CLUSTER_LAYOUT (priority):</b> four IO anchors; flow-tier Y + crossing optimizer + spine routes (<code>atomic-layout</code>); hover / Reveal Reference still open.</li>
+<li>[~] <b>focus anchor</b> in graph metadata; billboard + Reveal Reference event path — open.</li>
+<li>[x] Agent-driven micro layout via <code>atomic-mcp</code> (Task 5.4).</li>
 </ul></li>
 <li>[ ] <b>Task 5.2: Desktop / offscreen viewer</b>
 <ul>
-<li>[ ] Render hulls + <b>cluster IO nodes</b> + full per-thread splines (typed width); extend <code>devlog-viewer</code> or editor offscreen for <code>ir_smoke</code> cluster captures when possible.</li>
-<li>[ ] Optional “Run” to simulate pulse propagation on exec hubs.</li>
+<li>[~] <code>atomic-editor</code> wgpu app (pulse feedback); hull IO + spline draw + devlog cluster extension — in progress.</li>
+<li>[x] Exec pulse simulation (Space in editor; snapshot <code>pulse_exec_nodes</code>).</li>
 </ul></li>
 <li>[ ] <b>Task 5.3: Bindings UI (minimal)</b>
 <ul>
-<li>[ ] Show <code>target_bindings</code> from <code>.3vplproj</code>; status disconnected/connected.</li>
-<li>[ ] Simulation “Run” advances pulse propagation on a <b>background thread</b>; UI reads latest snapshot.</li>
+<li>[~] <code>target_bindings</code> on snapshot; connected/disconnected wiring — open.</li>
+<li>[~] Sim on snapshot tick (decouple background thread) — open.</li>
 </ul></li>
-<li>[ ] <b>Task 5.4: Agent dev shim (Cursor as stand-in 3OS agent)</b>
+<li>[~] <b>Task 5.4: Agent dev shim (Cursor as stand-in 3OS agent)</b>
 <ul>
-<li>[ ] <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code> — wire <code>atomic-mcp</code> in <code>.cursor/mcp.json</code>; playbook for “pretend to be 3OS agent” during editor tests.</li>
-<li>[ ] MCP tools: <code>apply_layout</code>, <code>layout_cluster</code> (micro solver), <code>add_node</code>, <code>connect_nodes</code> — editor applies mutations on main thread / snapshot rules.</li>
-<li>[ ] Harness script or checklist: human or Cursor agent runs a scripted graph edit via MCP; viewer reflects result without manual placement.</li>
+<li>[x] <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code> + MCP tool catalog.</li>
+<li>[x] MCP tools: <code>apply_layout</code>, <code>layout_cluster</code>, <code>add_node</code>, <code>connect_nodes</code>.</li>
+<li>[ ] Harness script or checklist end-to-end with live editor window.</li>
 </ul></li>
 <li>[ ] <b>Task 5.5: Quest graph preview APK (tier 2)</b>
 <ul>
-<li>[ ] Unity or OpenXR minimal player: <code>atomic-graph-preview</code> reads exported graph JSON + GLB refs from <code>Documents/Atomic/</code> on headset.</li>
-<li>[ ] CLI <code>atomic export-quest &lt;project&gt;</code> bundles graph layout + glyph paths for <code>adb push</code>.</li>
-<li>[ ] If tier 1 gallery not shipped in 0.1, fold glyph-only mode into this APK.</li>
+<li>[ ] Unity OpenXR player under <code>quest/</code> (greenfield).</li>
+<li>[x] CLI <code>atomic export-quest &lt;project&gt;</code>.</li>
+<li>[ ] Glyph-only fallback mode in APK if needed.</li>
 </ul></li>
 </ul>
 
@@ -1012,4 +1012,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: <code>v0.4.0</code> tagged; Phase 0.5 locked — gate B layout, <code>atomic-editor</code>, Unity <code>quest/</code> graph preview.</i>
+<i>Last updated: workspace <code>v0.5.0</code> — Phase 0.5 implementation started (<code>atomic-layout</code>, <code>atomic-editor</code>, MCP graph tools, <code>export-quest</code>).</i>

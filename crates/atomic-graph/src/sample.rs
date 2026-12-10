@@ -27,8 +27,63 @@ pub fn example_project() -> VplProject {
 }
 
 pub fn example_graph() -> VplGraph {
+    let viewport_glyph = glyph_for_symbol("QuestStreamViewport");
     let wheel_glyph = glyph_for_symbol("WheelSuspensionController");
-    let ctrl_glyph = glyph_for_symbol("VehiclePhysicsFacade");
+    let spline_glyph = glyph_for_symbol("SplinePathConstraint");
+
+    let viewport_ports = vec![
+        port(
+            "vp_stream_in",
+            PortRole::PropertySetIn,
+            TypeRef::Object,
+            "stream",
+            None,
+            None,
+        ),
+        port(
+            "vp_frame_out",
+            PortRole::PropertyGetOut,
+            TypeRef::Object,
+            "frame",
+            None,
+            None,
+        ),
+    ];
+
+    let spline_ports = vec![
+        port(
+            "sp_path_in",
+            PortRole::PropertySetIn,
+            TypeRef::Object,
+            "path",
+            None,
+            None,
+        ),
+        port(
+            "sp_tangent_out",
+            PortRole::PropertyGetOut,
+            TypeRef::F32,
+            "tangent",
+            None,
+            None,
+        ),
+        port(
+            "sp_sample_in",
+            PortRole::MethodInvokeIn,
+            TypeRef::Void,
+            "sampleAt",
+            None,
+            None,
+        ),
+        port(
+            "sp_sample_return",
+            PortRole::MethodReturnOut,
+            TypeRef::Object,
+            "sampleAt",
+            Some("sp_sample_in".to_string()),
+            None,
+        ),
+    ];
 
     let wheel_ports = vec![
         port(
@@ -79,47 +134,23 @@ pub fn example_graph() -> VplGraph {
             None,
             Some("wheel_apply_in".to_string()),
         ),
-        port(
-            "wheel_exec_in",
-            PortRole::ExecIn,
-            TypeRef::Exec,
-            "tick",
-            None,
-            None,
-        ),
-        port(
-            "wheel_exec_out",
-            PortRole::ExecOut,
-            TypeRef::Exec,
-            "tick",
-            None,
-            None,
-        ),
-    ];
-
-    let ctrl_ports = vec![
-        port(
-            "ctrl_torque_out",
-            PortRole::PropertyGetOut,
-            TypeRef::F32,
-            "torqueLimit",
-            None,
-            None,
-        ),
-        port(
-            "ctrl_agent_torque_out",
-            PortRole::PropertyGetOut,
-            TypeRef::F32,
-            "agentTorqueCap",
-            None,
-            None,
-        ),
     ];
 
     VplGraph {
         graph_version: "0.2.0".to_string(),
         id: "devlog_example".to_string(),
         nodes: vec![
+            VplNode {
+                node_id: "viewport".to_string(),
+                symbol_id: "QuestStreamViewport".to_string(),
+                glyph_ref: viewport_glyph,
+                instance_frame: INSTANCE_FRAME_HULL_V1.to_string(),
+                port_manifest: viewport_ports,
+                host_binding: None,
+                ir: None,
+                runtime_multiplicity: 1,
+                layout_hint: None,
+            },
             VplNode {
                 node_id: "wheel".to_string(),
                 symbol_id: "WheelSuspensionController".to_string(),
@@ -131,43 +162,45 @@ pub fn example_graph() -> VplGraph {
                 }),
                 ir: Some(serde_json::json!({})),
                 runtime_multiplicity: 1,
-                layout_hint: Some(LayoutHint {
-                    position: [0.0, 0.0, 0.0],
-                }),
+                layout_hint: None,
             },
             VplNode {
-                node_id: "controller".to_string(),
-                symbol_id: "VehiclePhysicsFacade".to_string(),
-                glyph_ref: ctrl_glyph,
+                node_id: "spline".to_string(),
+                symbol_id: "SplinePathConstraint".to_string(),
+                glyph_ref: spline_glyph,
                 instance_frame: INSTANCE_FRAME_HULL_V1.to_string(),
-                port_manifest: ctrl_ports,
+                port_manifest: spline_ports,
                 host_binding: None,
                 ir: None,
                 runtime_multiplicity: 1,
-                layout_hint: Some(LayoutHint {
-                    position: [0.35, 0.0, 0.0],
-                }),
+                layout_hint: None,
             },
         ],
         edges: vec![
             edge(
-                "controller",
-                "ctrl_torque_out",
+                "viewport",
+                "vp_frame_out",
                 "wheel",
                 "wheel_max_in_ctrl",
                 EdgeKind::Data,
             ),
             edge(
-                "controller",
-                "ctrl_agent_torque_out",
+                "viewport",
+                "vp_frame_out",
                 "wheel",
                 "wheel_max_in_agent",
                 EdgeKind::Data,
             ),
-            edge("wheel", "wheel_exec_out", "wheel", "wheel_exec_in", EdgeKind::Exec),
+            edge(
+                "wheel",
+                "wheel_max_out",
+                "spline",
+                "sp_path_in",
+                EdgeKind::Data,
+            ),
         ],
         dialect: Some("universal_ir".to_string()),
-        metadata: Some(serde_json::json!({ "title": "Devlog example graph" })),
+        metadata: Some(serde_json::json!({ "title": "Devlog hero hull cluster" })),
     }
 }
 

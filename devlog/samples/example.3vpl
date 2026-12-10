@@ -3,12 +3,43 @@
   "id": "devlog_example",
   "nodes": [
     {
+      "node_id": "viewport",
+      "symbol_id": "QuestStreamViewport",
+      "glyph_ref": {
+        "cache_key": "8ebf69cc775d9e51be2a018b9ab3fc8797b58ae8a85ebadece2a603e2d2578cb",
+        "glb": ".atomic/cache/glyphs/8e/8ebf69cc775d9e51be2a018b9ab3fc8797b58ae8a85ebadece2a603e2d2578cb/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/8e/8ebf69cc775d9e51be2a018b9ab3fc8797b58ae8a85ebadece2a603e2d2578cb/glyph.3glyph"
+      },
+      "instance_frame": "hull_v1",
+      "port_manifest": [
+        {
+          "port_id": "vp_stream_in",
+          "role": "property_set_in",
+          "pole": "top",
+          "ring": "outer",
+          "direction": "in",
+          "type_ref": "object",
+          "member_id": "stream"
+        },
+        {
+          "port_id": "vp_frame_out",
+          "role": "property_get_out",
+          "pole": "bottom",
+          "ring": "outer",
+          "direction": "out",
+          "type_ref": "object",
+          "member_id": "frame"
+        }
+      ],
+      "runtime_multiplicity": 1
+    },
+    {
       "node_id": "wheel",
       "symbol_id": "WheelSuspensionController",
       "glyph_ref": {
-        "cache_key": "d971e6e6eada7028a5162181355f63cd5d88534f3e12be8a04dc34215877fd7c",
-        "glb": ".atomic/cache/glyphs/d9/d971e6e6eada7028a5162181355f63cd5d88534f3e12be8a04dc34215877fd7c/glyph.glb",
-        "glyph": ".atomic/cache/glyphs/d9/d971e6e6eada7028a5162181355f63cd5d88534f3e12be8a04dc34215877fd7c/glyph.3glyph"
+        "cache_key": "736889240d670c79ad42df545ae4c8041f3990d171322f353123f35c12856586",
+        "glb": ".atomic/cache/glyphs/73/736889240d670c79ad42df545ae4c8041f3990d171322f353123f35c12856586/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/73/736889240d670c79ad42df545ae4c8041f3990d171322f353123f35c12856586/glyph.3glyph"
       },
       "instance_frame": "hull_v1",
       "port_manifest": [
@@ -67,81 +98,70 @@
           "type_ref": "object",
           "member_id": "onDampingApplied",
           "invoke_port_id": "wheel_apply_in"
-        },
-        {
-          "port_id": "wheel_exec_in",
-          "role": "exec_in",
-          "pole": "top",
-          "ring": "center",
-          "direction": "in",
-          "type_ref": "exec",
-          "member_id": "tick"
-        },
-        {
-          "port_id": "wheel_exec_out",
-          "role": "exec_out",
-          "pole": "bottom",
-          "ring": "center",
-          "direction": "out",
-          "type_ref": "exec",
-          "member_id": "tick"
         }
       ],
       "host_binding": {
         "binding_id": "primary_wheel"
       },
       "ir": {},
-      "layout_hint": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ]
-      }
+      "runtime_multiplicity": 1
     },
     {
-      "node_id": "controller",
-      "symbol_id": "VehiclePhysicsFacade",
+      "node_id": "spline",
+      "symbol_id": "SplinePathConstraint",
       "glyph_ref": {
-        "cache_key": "827f48dac402539be7fd7b7b6fc4c1f37b2d9603582d4ee47c2959018fd88445",
-        "glb": ".atomic/cache/glyphs/82/827f48dac402539be7fd7b7b6fc4c1f37b2d9603582d4ee47c2959018fd88445/glyph.glb",
-        "glyph": ".atomic/cache/glyphs/82/827f48dac402539be7fd7b7b6fc4c1f37b2d9603582d4ee47c2959018fd88445/glyph.3glyph"
+        "cache_key": "65d7f4e87f8bf209c9476645fed5191b334ea81c4115e463402b398419e7e925",
+        "glb": ".atomic/cache/glyphs/65/65d7f4e87f8bf209c9476645fed5191b334ea81c4115e463402b398419e7e925/glyph.glb",
+        "glyph": ".atomic/cache/glyphs/65/65d7f4e87f8bf209c9476645fed5191b334ea81c4115e463402b398419e7e925/glyph.3glyph"
       },
       "instance_frame": "hull_v1",
       "port_manifest": [
         {
-          "port_id": "ctrl_torque_out",
-          "role": "property_get_out",
-          "pole": "bottom",
+          "port_id": "sp_path_in",
+          "role": "property_set_in",
+          "pole": "top",
           "ring": "outer",
-          "direction": "out",
-          "type_ref": "f32",
-          "member_id": "torqueLimit"
+          "direction": "in",
+          "type_ref": "object",
+          "member_id": "path"
         },
         {
-          "port_id": "ctrl_agent_torque_out",
+          "port_id": "sp_tangent_out",
           "role": "property_get_out",
           "pole": "bottom",
           "ring": "outer",
           "direction": "out",
           "type_ref": "f32",
-          "member_id": "agentTorqueCap"
+          "member_id": "tangent"
+        },
+        {
+          "port_id": "sp_sample_in",
+          "role": "method_invoke_in",
+          "pole": "top",
+          "ring": "inner",
+          "direction": "in",
+          "type_ref": "void",
+          "member_id": "sampleAt"
+        },
+        {
+          "port_id": "sp_sample_return",
+          "role": "method_return_out",
+          "pole": "bottom",
+          "ring": "outer",
+          "direction": "out",
+          "type_ref": "object",
+          "member_id": "sampleAt",
+          "paired_port_id": "sp_sample_in"
         }
       ],
-      "layout_hint": {
-        "position": [
-          0.35,
-          0.0,
-          0.0
-        ]
-      }
+      "runtime_multiplicity": 1
     }
   ],
   "edges": [
     {
       "from": {
-        "node_id": "controller",
-        "port_id": "ctrl_torque_out"
+        "node_id": "viewport",
+        "port_id": "vp_frame_out"
       },
       "to": {
         "node_id": "wheel",
@@ -151,8 +171,8 @@
     },
     {
       "from": {
-        "node_id": "controller",
-        "port_id": "ctrl_agent_torque_out"
+        "node_id": "viewport",
+        "port_id": "vp_frame_out"
       },
       "to": {
         "node_id": "wheel",
@@ -163,17 +183,17 @@
     {
       "from": {
         "node_id": "wheel",
-        "port_id": "wheel_exec_out"
+        "port_id": "wheel_max_out"
       },
       "to": {
-        "node_id": "wheel",
-        "port_id": "wheel_exec_in"
+        "node_id": "spline",
+        "port_id": "sp_path_in"
       },
-      "edge_kind": "exec"
+      "edge_kind": "data"
     }
   ],
   "dialect": "universal_ir",
   "metadata": {
-    "title": "Devlog example graph"
+    "title": "Devlog hero hull cluster"
   }
 }

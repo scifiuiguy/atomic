@@ -40,7 +40,7 @@ pub fn cache_key(symbol_id: &str, style: &GlyphStyle) -> String {
     let payload = serde_json::json!({
         "symbol_id": symbol_id,
         "style": style,
-        "generator": "atomic-glyphs/0.1",
+        "generator": "atomic-glyphs/class-icon-archetype-v2",
     });
     let digest = Sha256::digest(payload.to_string().as_bytes());
     hex::encode(digest)

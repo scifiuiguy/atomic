@@ -9,11 +9,13 @@ members = [
     "crates/atomic-glyph",
     "crates/atomic-cli",
     "crates/atomic-mcp",
+    "crates/atomic-layout",
+    "crates/atomic-editor",
     "crates/devlog-viewer",
 ]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/scifiuiguy/atomic"
@@ -28,3 +30,4 @@ hex = "0.4"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 atomic-glyphs = { path = "crates/atomic-glyphs" }
+atomic-graph = { path = "crates/atomic-graph" }

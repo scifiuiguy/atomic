@@ -16,15 +16,42 @@ pub fn load_glb(path: &Path) -> Result<GlbMesh> {
     let accessors = root["accessors"].as_array().context("accessors")?;
     let views = root["bufferViews"].as_array().context("bufferViews")?;
     let meshes = root["meshes"].as_array().context("meshes")?;
-    let prim = &meshes[0]["primitives"][0];
-    let pos_i = prim["attributes"]["POSITION"].as_u64().unwrap() as usize;
-    let idx_i = prim["indices"].as_u64().map(|v| v as usize);
-    let pos = read_vec3_access(accessors, views, &bin, pos_i)?;
-    let indices = idx_i
-        .map(|i| read_indices(accessors, views, &bin, i))
-        .transpose()?
-        .unwrap_or_else(|| (0..pos.len() as u32).collect());
-    let color = root["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"]
+    let materials = root["materials"].as_array();
+
+    let mut positions: Vec<[f32; 3]> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+    let mut color = [0.6, 0.75, 0.9, 0.55];
+
+    for mesh in meshes {
+        for prim in mesh["primitives"].as_array().unwrap_or(&Vec::new()) {
+            let mat_i = prim["material"].as_u64().unwrap_or(0) as usize;
+            if let Some(mats) = materials {
+                if let Some(mat) = mats.get(mat_i) {
+                    color = material_color(mat);
+                }
+            }
+            let pos_i = prim["attributes"]["POSITION"].as_u64().unwrap() as usize;
+            let idx_i = prim["indices"].as_u64().map(|v| v as usize);
+            let pos = read_vec3_access(accessors, views, &bin, pos_i)?;
+            let base = positions.len() as u32;
+            let mesh_idx = idx_i
+                .map(|i| read_indices(accessors, views, &bin, i))
+                .transpose()?
+                .unwrap_or_else(|| (0..pos.len() as u32).collect());
+            positions.extend(pos);
+            indices.extend(mesh_idx.into_iter().map(|i| i + base));
+        }
+    }
+
+    Ok(GlbMesh {
+        positions,
+        indices,
+        color,
+    })
+}
+
+fn material_color(mat: &serde_json::Value) -> [f32; 4] {
+    mat["pbrMetallicRoughness"]["baseColorFactor"]
         .as_array()
         .map(|a| {
             [
@@ -34,12 +61,7 @@ pub fn load_glb(path: &Path) -> Result<GlbMesh> {
                 a.get(3).and_then(|v| v.as_f64()).unwrap_or(0.55) as f32,
             ]
         })
-        .unwrap_or([0.6, 0.75, 0.9, 0.55]);
-    Ok(GlbMesh {
-        positions: pos,
-        indices,
-        color,
-    })
+        .unwrap_or([0.6, 0.75, 0.9, 0.55])
 }
 
 use anyhow::Context;

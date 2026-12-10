@@ -3,6 +3,7 @@
 mod cache;
 mod forma;
 mod glb;
+mod icon_archetype;
 mod manifest;
 mod style;
 mod threeos;
