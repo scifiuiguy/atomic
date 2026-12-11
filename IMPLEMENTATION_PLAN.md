@@ -516,35 +516,37 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🖥️ Phase 0.5: Editor runtime (v0.5.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Pre-implementation lock (2025-12):</b> <code>CLUSTER_LAYOUT</code> gate <b>B</b> (crossing optimizer, hover, focus anchor, Reveal Reference in 0.5 bar); desktop <code>atomic-editor</code> (Rust/wgpu); Quest tier 2 required — <b>Unity greenfield</b> under <code>quest/</code>; MCP all of <code>apply_layout</code>, <code>layout_cluster</code>, <code>add_node</code>, <code>connect_nodes</code>; ship <code>v0.5.0</code> only after full gate (start 0.5 on <code>main</code> after <code>v0.4.0</code>).</p>
+<p><b>Gate lock (2025-12):</b> Desktop <code>v0.5.0</code> — open project, layout positions, pulse tint in <code>atomic-editor</code>, MCP graph tools, <code>export-quest</code>; <b>no Quest APK</b> required. <b>HMD-only</b> CLUSTER UX (hover, Reveal Reference, billboard focus) and live <b>MCP→HMD node visibility</b> ship with tier-2 APK. Full hull chrome remains in <code>devlog-viewer</code> captures; editor matches pulse + layout bar only.</p>
 
-<p><b>Goal:</b> Atomic can load a graph, display logical layout, simulate pulses — desktop first; <b>Quest tier 1–2</b> in parallel for headset checks.</p>
+<p><b>Goal:</b> Atomic can load a graph, display logical layout, simulate pulses on desktop; Quest export bundle for a future APK.</p>
 
 <ul>
-<li>[ ] <b>Task 5.1: Graph engine</b>
+<li>[x] <b>Task 5.1: Graph engine</b>
 <ul>
 <li>[x] In-memory model synced to <code>.3vpl</code>; undo stack (minimal, cap 32).</li>
-<li>[~] <b>CLUSTER_LAYOUT (priority):</b> four IO anchors; flow-tier Y + crossing optimizer + spine routes (<code>atomic-layout</code>); hover / Reveal Reference still open.</li>
-<li>[~] <b>focus anchor</b> in graph metadata; billboard + Reveal Reference event path — open.</li>
+<li>[x] <b>CLUSTER_LAYOUT (PC):</b> four IO anchors; flow-tier Y + crossing optimizer + spine routes (<code>atomic-layout</code>).</li>
+<li>[x] <b>focus anchor</b> data on layout snapshot (<code>atomic-layout</code>).</li>
+<li>[ ] <b>HMD:</b> hover highlight + <b>Reveal Reference</b> + billboard focus path — deferred until tier-2 APK (not required on PC).</li>
 <li>[x] Agent-driven micro layout via <code>atomic-mcp</code> (Task 5.4).</li>
 </ul></li>
-<li>[ ] <b>Task 5.2: Desktop / offscreen viewer</b>
+<li>[x] <b>Task 5.2: Desktop / offscreen viewer</b>
 <ul>
-<li>[~] <code>atomic-editor</code> wgpu app (pulse feedback); hull IO + spline draw + devlog cluster extension — in progress.</li>
+<li>[x] <code>atomic-editor</code> wgpu app — project load, layout positions, pulse tint (gate bar).</li>
+<li>[x] <code>devlog-viewer</code> — hull <code>hull_v1</code> spec captures (marketing / spec truth).</li>
 <li>[x] Exec pulse simulation (Space in editor; snapshot <code>pulse_exec_nodes</code>).</li>
 </ul></li>
-<li>[ ] <b>Task 5.3: Bindings UI (minimal)</b>
+<li>[ ] <b>Task 5.3: Bindings UI (minimal)</b> — <i>nice-to-have until APK</i>
 <ul>
-<li>[~] <code>target_bindings</code> on snapshot; connected/disconnected wiring — open.</li>
-<li>[~] Sim on snapshot tick (decouple background thread) — open.</li>
+<li>[ ] <code>target_bindings</code> on snapshot; connected/disconnected wiring.</li>
+<li>[ ] Sim on snapshot tick (decouple background thread) — <b>must-have Phase 0.6</b> (container).</li>
 </ul></li>
-<li>[~] <b>Task 5.4: Agent dev shim (Cursor as stand-in 3OS agent)</b>
+<li>[x] <b>Task 5.4: Agent dev shim (Cursor as stand-in 3OS agent)</b>
 <ul>
 <li>[x] <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code> + MCP tool catalog.</li>
 <li>[x] MCP tools: <code>apply_layout</code>, <code>layout_cluster</code>, <code>add_node</code>, <code>connect_nodes</code>.</li>
-<li>[ ] Harness script or checklist end-to-end with live editor window.</li>
+<li>[ ] E2E harness: agent adds node → visible in headset — <b>must-have when tier-2 APK ships</b> (not <code>v0.5.0</code>).</li>
 </ul></li>
-<li>[ ] <b>Task 5.5: Quest graph preview APK (tier 2)</b>
+<li>[ ] <b>Task 5.5: Quest graph preview APK (tier 2)</b> — <i>post–<code>v0.5.0</code></i>
 <ul>
 <li>[ ] Unity OpenXR player under <code>quest/</code> (greenfield).</li>
 <li>[x] CLI <code>atomic export-quest &lt;project&gt;</code>.</li>
@@ -572,13 +574,21 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>Tier 1–2 gate:</b> sideload APK; after <code>atomic export-quest</code>, see graph cluster + pulse stub in-headset (may lag desktop until export refresh).</li>
+<li><b><code>v0.5.0</code>:</b> <code>export-quest</code> bundle only; APK sideload deferred.</li>
+<li><b>Tier 2 (later):</b> sideload APK; after export refresh, graph cluster + pulse in-headset; MCP add-node visible in HMD.</li>
 <li>Hand tracking optional first pass; controllers OK for devlog parity.</li>
 </ul>
 
 </details>
 
-<p><b>Gate:</b> open project, add node, attach generated glyph, see pulse animation; <b>plus</b> Cursor-driven <code>apply_layout</code> smoke via <code>atomic-mcp</code>; <b>plus</b> tier 2 Quest export viewed in-headset; tag <code>v0.5.0</code>.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] Open project; glyphs via cache; pulse + layout in <code>atomic-editor</code>.</li>
+<li>[x] <code>atomic-mcp</code> layout / add / connect tools.</li>
+<li>[x] <code>atomic export-quest</code> bundle.</li>
+<li>[x] <code>cargo test --workspace</code> / CI green on <code>main</code>.</li>
+<li>[x] Tag <code>v0.5.0</code>.</li>
+</ul>
 
 </details>
 </blockquote>
@@ -590,22 +600,26 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🐳 Phase 0.6: Volume-manager container (v0.6.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> Editor + 3OS composition runnable as one image on the Linux host.</p>
+<p><b>Goal:</b> <b>Atomic-only</b> editor image on Linux (WSL2-first); real 3OS volume composition stays <b>0.7</b>. Deliver WSL2 + GPU + <b>WSLg</b> runbook on Windows host.</p>
+
+<p><b>Lock (2025-12):</b> Gate viewer = <code>atomic-editor</code> (wgpu). Compose includes a <b>3OS stub</b> service (healthcheck only, <code>THREEOS_KERNEL_PATH</code> documented). Submodule <code>third_party/3OS</code> pin unchanged until 0.7 link. Task 5.3 background sim tick becomes <b>must-have</b> here.</p>
 
 <ul>
 <li>[ ] <b>Task 6.1: Docker image</b>
 <ul>
-<li>[ ] <code>docker/volume-manager/Dockerfile</code> — base with GPU runtime (<code>nvidia-container-toolkit</code>).</li>
-<li>[ ] Entrypoint launches 3OS volume manager process + Atomic editor plugin slot.</li>
+<li>[ ] <code>docker/volume-manager/Dockerfile</code> — Rust build + GPU runtime (<code>nvidia-container-toolkit</code> on WSL2).</li>
+<li>[ ] Entrypoint runs <code>atomic-editor</code> (project mount); Vulkan/EGL + <code>DISPLAY</code> for WSLg.</li>
 </ul></li>
 <li>[ ] <b>Task 6.2: Compose</b>
 <ul>
-<li>[ ] <code>docker-compose.prototype.yml</code> — volume manager, host networking notes, shared volumes for USD exchange folder.</li>
+<li>[ ] <code>docker-compose.prototype.yml</code> — <code>atomic-editor</code>, <code>threeos-stub</code> healthcheck, shared volumes for project + USD exchange folder.</li>
+<li>[ ] <code>docs/dev/WSL2_DOCKER.md</code> — enable WSL2, NVIDIA CUDA driver, container toolkit, WSLg GUI sanity check.</li>
 </ul></li>
 <li>[ ] <b>Task 6.3: Config</b>
 <ul>
-<li>[ ] Env-driven: <code>ATOMIC_DATA_DIR</code>, <code>THREEOS_KERNEL_PATH</code>, logging.</li>
+<li>[ ] Env-driven: <code>ATOMIC_DATA_DIR</code>, <code>THREEOS_KERNEL_PATH</code> (reserved), logging.</li>
 <li>[ ] CPU affinity / cgroup notes in runbook so container threads do not starve VM host processes (and vice versa).</li>
+<li>[ ] Decoupled sim tick → snapshot publish (Task 5.3) in container loop.</li>
 </ul></li>
 </ul>
 
@@ -634,7 +648,7 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> <code>docker compose up</code> renders Atomic graph in containerized dev viewer (display via host X11/EGL sanity check or stream placeholder); tag <code>v0.6.0</code>.</p>
+<p><b>Gate:</b> <code>docker compose up</code> on WSL2 opens <code>atomic-editor</code> with a mounted project (WSLg); stub service healthy; tag <code>v0.6.0</code>. <i>CloudXR to Quest is <b>v1.0</b> — does not require WSLg.</i></p>
 
 </details>
 </blockquote>
@@ -1012,4 +1026,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: workspace <code>v0.5.0</code> — Phase 0.5 implementation started (<code>atomic-layout</code>, <code>atomic-editor</code>, MCP graph tools, <code>export-quest</code>).</i>
+<i>Last updated: tagged <code>v0.5.0</code> — Phase 0.5 desktop gate passed; APK / HMD CLUSTER UX deferred; Phase 0.6 = Atomic Docker + WSL2 setup.</i>

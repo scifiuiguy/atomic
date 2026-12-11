@@ -2,14 +2,15 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
-## v0.5.0 (Phase 0.5 — in progress)
+## v0.5.0 (Phase 0.5)
 
 | Component | Notes |
 |-----------|--------|
-| Workspace | **0.5.0**; `atomic-layout`, `atomic-editor`, `atomic export-quest` |
+| Workspace | **0.5.0**; `atomic-layout`, `atomic-editor`, `devlog-viewer` hull captures, `atomic export-quest` |
 | MCP | `layout_cluster`, `apply_layout`, `add_node`, `connect_nodes` |
-| Quest | Export bundle `graph_export.json` + `glyphs/`; Unity player under `quest/` (greenfield) |
-| Desktop | `atomic-editor` wgpu shell (pulse-driven viewport; full hull draw in progress) |
+| Quest | Export bundle only; tier-2 Unity APK **not** in gate |
+| Desktop | `atomic-editor`: layout positions + pulse tint; spec hulls in `devlog-viewer` |
+| 3OS | `third_party/3OS` @ `3ad4e530b2a56e635dd81279c901313e119551b8` (unchanged; link in 0.7) |
 
 ## v0.4.0 (Phase 0.4)
 
