@@ -74,6 +74,7 @@ docker compose -f docker-compose.prototype.yml --profile gui up --build
 - `threeos-stub` logs `3OS not linked until 0.7` and stays healthy. `THREEOS_KERNEL_PATH` is reserved and unused.
 - `usd-watch` logs `usd watch: new files` when a file appears under `.atomic/usd-exchange`.
 - `atomic-editor` opens a WSLg window. Its log line `wgpu adapter:` must include the NVIDIA GPU name (`device_type=DiscreteGpu`). `Vulkan` via `llvmpipe` does not pass the gate.
+- The editor listens on `9876`. `{"op":"pinch"}` flashes the window and plays a beep (`paplay`). Cursor's MCP server is `docker exec -i atomic-atomic-editor-1 atomic-mcp`, which forwards graph tools to that socket. A tool call turns the clear color green for a few seconds.
 
 Stop with Ctrl+C, or `docker compose -f docker-compose.prototype.yml --profile gui down`.
 

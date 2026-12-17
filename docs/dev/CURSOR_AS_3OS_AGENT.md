@@ -4,21 +4,22 @@ Use **Cursor** + **`atomic-mcp`** to exercise editor layout and graph mutations 
 
 ## Wire MCP
 
+With the editor container running, Cursor talks to `tools/desktop_relay_mcp.py`. That process forwards `layout_cluster`, `apply_layout`, `add_node`, and `connect_nodes` to the live editor on `127.0.0.1:9876`. The repo `.cursor/mcp.json` is that connection:
+
 ```json
 {
   "mcpServers": {
     "atomic": {
-      "command": "/path/to/atomic/target/release/atomic-mcp",
-      "env": {
-        "ATOMIC_REPO_ROOT": "/path/to/atomic",
-        "FORMA_BIN": "/path/to/atomic/tools/forma/target/release/forma"
-      }
+      "command": "C:\\Python313\\python.exe",
+      "args": ["-u", "F:\\Atomic\\tools\\desktop_relay_mcp.py"]
     }
   }
 }
 ```
 
-On Windows, use `.exe` paths. Save as `.cursor/mcp.json` in the repo (or merge into user MCP settings).
+`wsl.exe` holds the MCP handshake until the process exits, and Cursor keeps the pipe open, so launching `atomic-mcp` through `wsl.exe` stays on Connecting. The Windows relay answers the handshake itself.
+
+A file-backed `atomic-mcp` on the host, with no `ATOMIC_CONTROL_ADDR`, still edits the project on disk and does not move the live window.
 
 ## Playbook
 

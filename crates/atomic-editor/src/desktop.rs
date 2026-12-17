@@ -1,5 +1,6 @@
 //! wgpu desktop viewer (minimal hull wireframes + splines + pulse tint).
 
+use crate::control::{self, Notice};
 use crate::session::EditorSession;
 use crate::snapshot::GraphSnapshot;
 use anyhow::Result;
@@ -21,6 +22,11 @@ pub fn run_desktop(session: EditorSession) -> Result<()> {
     let layout_requested = Arc::new(AtomicBool::new(false));
     let extra_steps = Arc::new(AtomicU32::new(0));
     let stop = Arc::new(AtomicBool::new(false));
+    let notice = Arc::new(Mutex::new(Notice::default()));
+    let bind = std::env::var("ATOMIC_CONTROL_BIND").unwrap_or_else(|_| control::DEFAULT_BIND.to_string());
+    if let Err(e) = control::serve(&bind, Arc::clone(&session), Arc::clone(&notice)) {
+        eprintln!("atomic-editor: control bind failed: {e}");
+    }
     spawn_sim(
         Arc::clone(&session),
         Arc::clone(&published),
@@ -34,6 +40,7 @@ pub fn run_desktop(session: EditorSession) -> Result<()> {
         layout_requested,
         extra_steps,
         stop,
+        notice,
         window: None,
         state: None,
     };
@@ -76,6 +83,7 @@ struct EditorApp {
     layout_requested: Arc<AtomicBool>,
     extra_steps: Arc<AtomicU32>,
     stop: Arc<AtomicBool>,
+    notice: Arc<Mutex<Notice>>,
     window: Option<Arc<Window>>,
     state: Option<RenderState>,
 }
@@ -113,7 +121,7 @@ impl ApplicationHandler for EditorApp {
             WindowEvent::RedrawRequested => {
                 if let (Some(window), Some(state)) = (&self.window, &mut self.state) {
                     let snap = self.published.lock().unwrap().clone();
-                    state.update_scene(&snap);
+                    state.update_scene(&snap, &self.notice);
                     match state.render(window) {
                         Ok(()) => {}
                         Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
@@ -146,6 +154,18 @@ impl ApplicationHandler for EditorApp {
         event_loop.set_control_flow(ControlFlow::WaitUntil(
             Instant::now() + Duration::from_millis(16),
         ));
+        let play = {
+            let mut n = self.notice.lock().expect("notice");
+            if n.beep_pending {
+                n.beep_pending = false;
+                true
+            } else {
+                false
+            }
+        };
+        if play {
+            control::play_beep();
+        }
         if let Some(w) = &self.window {
             w.request_redraw();
         }
@@ -261,7 +281,29 @@ impl RenderState {
         }
     }
 
-    fn update_scene(&mut self, _snap: &crate::snapshot::GraphSnapshot) {
+    fn update_scene(&mut self, _snap: &crate::snapshot::GraphSnapshot, notice: &Mutex<Notice>) {
+        let now = Instant::now();
+        let n = notice.lock().expect("notice");
+        if n.flash_until.is_some_and(|t| now < t) {
+            self.clear = wgpu::Color {
+                r: 0.75,
+                g: 0.95,
+                b: 1.0,
+                a: 1.0,
+            };
+            return;
+        }
+        if n.tool_until.is_some_and(|t| now < t) {
+            let nodes = _snap.graph.nodes.len() as f64;
+            self.clear = wgpu::Color {
+                r: 0.04,
+                g: (0.28 + nodes * 0.03).min(0.7),
+                b: 0.10,
+                a: 1.0,
+            };
+            return;
+        }
+        drop(n);
         // Phase 0.5 bar: pulse tint drives clear color; full instanced hulls next iteration.
         let pulse = _snap.pulse_exec_nodes.len() as f64;
         let t = (pulse * 0.15).sin() * 0.5 + 0.5;

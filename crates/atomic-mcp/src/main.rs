@@ -161,6 +161,28 @@ fn tool_definitions() -> Vec<Value> {
     tools
 }
 
+fn forward_to_editor(addr: &str, name: &str, args: Value) -> Result<Value> {
+    use std::net::TcpStream;
+    use std::time::Duration;
+    let mut stream = TcpStream::connect(addr).with_context(|| format!("editor control {addr}"))?;
+    stream.set_read_timeout(Some(Duration::from_secs(8)))?;
+    stream.set_write_timeout(Some(Duration::from_secs(8)))?;
+    let req = json!({ "op": "tool", "name": name, "arguments": args });
+    writeln!(stream, "{req}")?;
+    let mut reader = BufReader::new(stream);
+    let mut line = String::new();
+    reader.read_line(&mut line)?;
+    let parsed: Value = serde_json::from_str(line.trim()).unwrap_or_else(|_| {
+        json!({ "ok": false, "error": "bad reply" })
+    });
+    if parsed.get("ok").and_then(|b| b.as_bool()) != Some(true) {
+        anyhow::bail!("{parsed}");
+    }
+    Ok(json!({
+        "content": [{ "type": "text", "text": line.trim() }]
+    }))
+}
+
 fn tool_call(name: &str, args: Value) -> Result<Value> {
     match name {
         "list_tools" => Ok(json!({ "tools": tool_definitions() })),
@@ -271,6 +293,11 @@ fn tool_call(name: &str, args: Value) -> Result<Value> {
             }))
         }
         "layout_cluster" | "apply_layout" | "add_node" | "connect_nodes" => {
+            if let Ok(addr) = std::env::var("ATOMIC_CONTROL_ADDR") {
+                if !addr.is_empty() {
+                    return forward_to_editor(&addr, name, args);
+                }
+            }
             return graph_tools::tool_call(name, args);
         }
         "transpile_project" => {

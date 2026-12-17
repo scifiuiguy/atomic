@@ -22,9 +22,9 @@ adb push devlog/quest/*.glb /sdcard/Documents/Atomic/glyphs/
 
 `atomic export-quest <project>` → `adb push` bundled JSON + GLBs.
 
-## Tier 3 — 3OS interaction (Phase 0.7)
+## Tier 3 — Quest pinch signal
 
-Build from pinned **3OS_Unity** + Atomic panel; pinch-select on live graph picks.
+Not part of Phase 0.7. That milestone confirmed the pinch on the editor control socket from the XR simulator: the window flashes and the PC beeps. The first on-device hand confirmation is the CloudXR pose stream (tier 5). Full **3OS_Unity** pinch-select waits until the 3OS build is integrated.
 
 ## Tier 4 — Interim host stream (Phase 0.8–0.9, optional)
 

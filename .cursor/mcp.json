@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "atomic": {
+      "command": "C:\\Python313\\python.exe",
+      "args": ["-u", "F:\\Atomic\\tools\\desktop_relay_mcp.py"]
+    }
+  }
+}

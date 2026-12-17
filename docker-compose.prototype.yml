@@ -59,6 +59,12 @@ services:
       # Dozen loads libd3d12.so from the WSL driver mount. The container linker
       # does not search that directory on its own.
       LD_LIBRARY_PATH: /usr/lib/wsl/lib
+      # Live editor control socket. MCP in this container forwards tool calls
+      # here. Quest pinch scenes send {"op":"pinch"} to the published port.
+      ATOMIC_CONTROL_BIND: 0.0.0.0:9876
+      ATOMIC_CONTROL_ADDR: 127.0.0.1:9876
+    ports:
+      - "9876:9876"
     volumes:
       - ${ATOMIC_REPO:-.}:/workspace:ro
       - atomic-data:/data

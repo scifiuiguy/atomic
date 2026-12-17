@@ -109,8 +109,12 @@ All items must pass on the <b>prototype hardware</b> target:
 <ul>
 <li>Run <code>atomic-mcp</code> locally (stdio or SSE).</li>
 <li>Point <b>Cursor</b> (or another MCP client) at it via project <code>.cursor/mcp.json</code> — documented in <code>docs/dev/CURSOR_AS_3OS_AGENT.md</code>.</li>
-<li>During tests and demos, <b>Cursor + Claude acts as a stand-in 3OS agent</b>: invoke Atomic tools for layout, glyph batching, graph edits, while humans exercise 3OS interaction in-headset or in harness.</li>
-<li>When 3OS ships real local agents, swap the <b>transport</b> (3OS connector invokes the same tools); retire the shim for product paths but keep it for CI/agent regression.</li>
+<li>During tests and demos, <b>Cursor acts as a stand-in 3OS agent</b>. The MCP server runs <b>in the container</b> and applies tools on the live editor. Cursor connects to that server. A later hand-tracked 3OS client, or a local LLM client, connects to the same server.</li>
+<li>When the 3OS agent UI exists, that UI chooses a <b>backend</b> without renaming tools. <b>Phase 0.7</b> reserves both options and implements only the Cursor relay:
+<ul>
+<li><b>Desktop relay.</b> Hand-tracked input is posted back to a 2D workstation agent. <b>Cursor</b> is the first target. <b>Claude Code</b>, <b>Codex</b>, and <b>Copilot</b> are named slots, each added when that host is in use.</li>
+<li><b>Local LLM.</b> The same UI can target a local model. No local runtime is installed in 0.7; the config slot (endpoint, model id) is the preparation.</li>
+</ul></li>
 </ul>
 
 <p>Specify tool schemas under <code>docs/skills/</code> and <code>docs/AGENT_MCP.md</code>.</p>
@@ -154,7 +158,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🥽 In-headset testing ladder (pre-CloudXR)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>CloudXR</b> (Phase 1.0) streams the <b>live volume-manager compositor</b> from the RTX 3070 host. Until that path exists, use <b>staged Quest builds</b> and optional <b>interim PCVR streaming</b> so progress is never “desktop-only until v1.0.”</p>
+<p><b>CloudXR</b> (Phase 1.0) streams the <b>live volume-manager compositor</b> from the RTX 3070 host. Phase <b>0.7</b> does not build or sideload a Quest APK. On-device hand input is confirmed on the CloudXR pose stream (tier 5).</p>
 
 <p>Full playbook: <code>docs/QUEST_TESTING.md</code> (stub in Phase 0.0). Target device: <b>Meta Quest 2</b> @ <code>display_refresh_hz: 72</code> unless noted.</p>
 
@@ -164,7 +168,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <tr><td><b>0 — Flat</b></td><td>0.1+</td><td>Devlog PNG/GIF only</td><td>Social capture; not HMD.</td></tr>
 <tr><td><b>1 — Glyph gallery</b></td><td><b>0.1</b> (stretch) / <b>0.5</b></td><td>Semi-transparent origami glyphs in a static cluster; head look + controllers</td><td>Sideload <code>atomic-glyph-gallery.apk</code> — loads baked GLBs from <code>devlog/quest/</code> (push via <code>adb</code>). No graph IPC yet.</td></tr>
 <tr><td><b>2 — Graph preview</b></td><td><b>0.5</b>–<b>0.6</b></td><td>Exported <code>.3vpl</code> layout + pulses (optional); same gallery tech with graph data</td><td>Sideload <code>atomic-graph-preview.apk</code>; drop updated export on headset (<code>Documents/Atomic/</code>). Desktop editor is still source of truth.</td></tr>
-<tr><td><b>3 — 3OS interaction</b></td><td><b>0.7</b>+</td><td>Atomic volume inside <b>3OS</b> pinch / selection semantics on real graph picks</td><td>Build from <b>3OS_Unity</b> Quest template + Atomic panel plugin; or Atomic repo’s pinned submodule build. Validates interaction before streaming.</td></tr>
+<tr><td><b>3 — 3OS interaction</b></td><td>with the 3OS build</td><td>Atomic volume inside <b>3OS</b> pinch / selection semantics on real graph picks</td><td>Build from <b>3OS_Unity</b> Quest template + Atomic panel plugin; or Atomic repo’s pinned submodule build. Not part of the 0.7 gate.</td></tr>
 <tr><td><b>4 — Interim host stream</b></td><td><b>0.8</b>–<b>0.9</b> (optional)</td><td>Live compositor from host PC in headset (higher latency OK for dev)</td><td>Document one path in <code>QUEST_TESTING.md</code>: e.g. <b>Meta Air Link</b> / <b>Link</b> / <b>Virtual Desktop</b> / <b>ALVR</b> viewing the Windows/Linux desktop or a fullscreen offscreen viewer window—not the shipping CloudXR stack. Use to sanity-check VMs + editor while CloudXR is wired.</td></tr>
 <tr><td><b>5 — CloudXR</b></td><td><b>1.0</b></td><td>Production stream of volume manager + VMs path</td><td>Replaces tier 4 for the v1.0.0 bar; tier 1–3 APKs remain for fast glyph/graph regression.</td></tr>
 </tbody>
@@ -667,33 +671,47 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🧩 Phase 0.7: 3OS embedding (v0.7.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> Node interaction uses 3OS; Atomic is not a separate interaction stack.</p>
+<p><b>Goal:</b> The live container accepts a pinch on its control socket and a tool call from the container MCP server. Linking the 3OS build waits until that build has an agent UI. This milestone does not build or sideload a Quest APK.</p>
+
+<p><b>Lock (2026-12):</b> Submodule pin stays <code>3ad4e530</code> and is not linked. The wgpu WSLg window stays the desktop viewer. A pinch message flashes that window off purple and the PC plays a beep. That message was confirmed from the XR simulator. On-device hand input waits for the CloudXR pose stream in Phase <b>1.0</b>. A tool call through the container MCP server changes the same live editor.</p>
 
 <ul>
-<li>[ ] <b>Task 7.1: SDK / ABI integration</b>
+<li>[ ] <b>Task 7.1: SDK / ABI integration</b> — <i>deferred until the 3OS build is integrated</i>
 <ul>
 <li>[ ] Link against pinned <b>3OS</b> build; register Atomic panel as a <b>3OS volume</b>.</li>
 <li>[ ] Forward hover/select/drag from <code>InteractionFacade</code> to graph picks.</li>
 </ul></li>
-<li>[ ] <b>Task 7.2: Context launch</b>
+<li>[ ] <b>Task 7.2: Context launch</b> — <i>deferred until the 3OS build is integrated</i>
 <ul>
 <li>[ ] Hook “Attach script” (or equivalent) from 3OS bridge → spawn/load <code>.3vplproj</code> with captured <code>asset_context</code>.</li>
 </ul></li>
-<li>[ ] <b>Task 7.3: Tests</b>
+<li>[ ] <b>Task 7.3: Tests</b> — <i>deferred with Task 7.1</i>
 <ul>
 <li>[ ] Headless ABI test with mock <code>InteropInputFrame</code> selecting a node id.</li>
 </ul></li>
 <li>[ ] <b>Task 7.4: 3OS agent connector (stub until 3OS <code>include/ai/</code> ships)</b>
 <ul>
 <li>[ ] Define <code>AtomicAgentBridge</code> interface: register MCP tool catalog with 3OS agent host when API exists.</li>
-<li>[ ] Until then: connector no-op in production build; <b>dev builds</b> log “agent calls” and accept the same JSON payloads as <code>atomic-mcp</code> for harness parity.</li>
+<li>[x] Until then: the container editor accepts the same JSON payloads as <code>atomic-mcp</code> and applies them on the live session.</li>
 <li>[ ] Track pinned 3OS issue/version when local agents land; swap shim → connector without renaming tools.</li>
 <li>[ ] Reserve hook for <b>in-process</b> forwarding of agent tool calls to the Phase <b>1.0</b> <a href="#voice-agent-v100">node creation API</a> (voice path calls the same entry points as MCP).</li>
 </ul></li>
 <li>[ ] <b>Task 7.5: Agent integration tests</b>
 <ul>
-<li>[ ] CI job (optional): spawn <code>atomic-mcp</code> + scripted tool calls (no LLM) for deterministic regression.</li>
-<li>[ ] Manual gate: Cursor session completes one <a href="#agent-mcp-bridge">shim playbook</a> edit while 3OS harness is running.</li>
+<li>[ ] CI job (optional): submit one <code>atomic-mcp</code> JSON payload to the container editor with no LLM.</li>
+<li>[x] A <code>layout_cluster</code> call through the container <code>atomic-mcp</code> changed the running editor (green tint, <code>hulls: 3</code>).</li>
+</ul></li>
+<li>[x] <b>Task 7.6: Pinch signal</b> — <i>no Quest build in this milestone</i>
+<ul>
+<li>[x] On pinch, the wgpu window flashes a non-purple clear color and the PC plays a beep. Confirmed from the XR simulator over the control socket.</li>
+<li>[x] Quest APK, sideload, and on-device hand confirmation are out of 0.7. They wait for the CloudXR pose stream (Phase <b>1.0</b>).</li>
+</ul></li>
+<li>[ ] <b>Task 7.7: Agent backend seam</b>
+<ul>
+<li>[x] <code>desktop_relay</code>: a command typed in Cursor (<code>layout_cluster</code>) is applied on the live editor. The window turns green; reply <code>hulls: 3</code>.</li>
+<li>[ ] <code>AgentBackend</code> is a config the 3OS UI can select between <code>desktop_relay</code> and <code>local_llm</code>. Either one calls the same MCP tool names.</li>
+<li>[x] <b>Claude Code</b>, <b>Codex</b>, and <b>Copilot</b> are named <code>desktop_relay</code> slots. No implementation for those hosts in 0.7.</li>
+<li>[ ] <code>local_llm</code>: config slot only (endpoint, model id). No local model is installed in 0.7.</li>
 </ul></li>
 </ul>
 
@@ -704,7 +722,7 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <ul>
 <li><b>CPU:</b> Input handling stays on 3OS path; <b>graph pick tests</b> run against the latest snapshot without locking the editor.</li>
-<li><b>GPU:</b> Rendering remains delegated to 3OS/compositor; Atomic submits instanced graph geometry, does not own the swap chain.</li>
+<li><b>GPU:</b> The wgpu WSLg window keeps the swap chain. A pinch only changes the clear color for one flash.</li>
 <li><b>Latency:</b> Target &lt; one <b>display frame</b> of queue depth between pinch and highlight (frame length from <code>display_refresh_hz</code>, not a fixed ms constant).</li>
 </ul>
 
@@ -716,14 +734,20 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>Tier 3 gate:</b> <b>3OS_Unity</b> Quest build with Atomic volume panel — pinch-select nodes using real 3OS interaction (not a separate Atomic raycast UI).</li>
-<li>Document pinned 3OS + 3OS_Unity tags in <code>QUEST_TESTING.md</code> § tier 3.</li>
-<li>Graph can still be baked export at first; live editor hookup comes with tier 4/5.</li>
+<li><b>0.7:</b> no Quest build and no sideload. The pinch is a control-socket message, confirmed from the XR simulator.</li>
+<li>On-device hand input is confirmed when CloudXR carries the pose stream (tier 5). Full <b>3OS_Unity</b> pinch-select waits until the 3OS build is integrated.</li>
 </ul>
 
 </details>
 
-<p><b>Gate:</b> in 3OS test harness, user selects node with pinch semantics <b>in-headset on Quest</b>; agent connector stub receives a test tool invocation (MCP or bridge); tag <code>v0.7.0</code>.</p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] A pinch on the control socket flashes the editor and beeps.</li>
+<li>[x] A tool call through the container MCP server changes the running editor.</li>
+<li>[x] No Quest APK is required for this milestone.</li>
+<li>[ ] Tag <code>v0.7.0</code>.</li>
+</ul>
+<p>Full 3OS link, the <code>local_llm</code> config slot, and the other desktop agents stay out of this tag. On-device hand input is a Phase <b>1.0</b> CloudXR check.</p>
 
 </details>
 </blockquote>
@@ -869,6 +893,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[ ] <b>Task 10.2: Quest 2 client</b>
 <ul>
 <li>[ ] Sideloadable APK or CloudXR thin client config consuming the streamed volume (may live in sibling repo; artifact linked from release).</li>
+<li>[ ] On-device hand pose arrives on the CloudXR media channel. This is the first Quest confirmation; Phase 0.7 does not require a headset build.</li>
 <li>[ ] Pairing / session start documented.</li>
 </ul></li>
 <li>[ ] <b>Task 10.3: End-to-end demo script</b>
@@ -1033,4 +1058,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: tagged <code>v0.6.0</code> — Phase 0.6 volume manager on WSL2; WSLg window and discrete NVIDIA adapter confirmed. Next is Phase 0.7 (3OS embed).</i>
+<i>Last updated: Phase 0.7 control-socket pinch and container MCP tool call confirmed. No Quest build in 0.7; on-device hand input waits for CloudXR. Not tagged <code>v0.7.0</code>.</i>

@@ -29,6 +29,14 @@ x86/
 /devlog/out/
 /devlog/quest/
 
+# Immersive_QA local binding (shared clone lives at F:\Immersive_QA)
+tools/immersive_qa.project.local.ps1
+tools/immersive_qa.repo.local.ps1
+/bugs/QA/
+/bugs/BUG-*.md
+/bugs/BUGS_*.md
+!bugs/README.md
+
 # OS / editors
 .DS_Store
 Thumbs.db
