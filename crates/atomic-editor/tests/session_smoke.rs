@@ -19,6 +19,10 @@ fn layout_cluster_writes_hints() {
     .unwrap();
 
     let mut session = EditorSession::open(&proj_path).unwrap();
+    let before = session.capture_snapshot().pulse_tick;
+    session.tick_pulse();
+    let after = session.capture_snapshot().pulse_tick;
+    assert!(after > before);
     session.layout_cluster().unwrap();
     session.save().unwrap();
     let g = load_vpl(&graph_path).unwrap();

@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-editor",
@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-editor"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -199,7 +199,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-glyph"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -211,7 +211,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-glyphs"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "hex",
@@ -223,7 +223,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-graph"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -235,7 +235,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-ir"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "atomic-glyphs",
  "atomic-graph",
@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-layout"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "atomic-graph",
  "atomic-ir",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-mcp"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-editor",
@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-transpile"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "atomic-version"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "atomic-waker"
@@ -592,7 +592,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "devlog-viewer"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "atomic-glyphs",

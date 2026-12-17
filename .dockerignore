@@ -1,0 +1,8 @@
+target
+**/target
+.git
+third_party
+marketing
+devlog/out
+build
+.atomic

@@ -1,0 +1,79 @@
+# Phase 0.6 — Atomic-only volume manager. 3OS is a healthy log sidecar until 0.7.
+# GUI editor: docker compose -f docker-compose.prototype.yml --profile gui up
+# CI / stub only: docker compose -f docker-compose.prototype.yml up -d threeos-stub usd-watch
+
+services:
+  threeos-stub:
+    image: atomic-volume-manager:0.6
+    build:
+      context: .
+      dockerfile: docker/volume-manager/Dockerfile
+    command: ["/usr/local/bin/threeos-stub"]
+    environment:
+      ATOMIC_DATA_DIR: /data
+      THREEOS_KERNEL_PATH: ${THREEOS_KERNEL_PATH:-}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/threeos-stub.healthy"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+  usd-watch:
+    image: atomic-volume-manager:0.6
+    command: ["/usr/local/bin/usd-watch"]
+    environment:
+      ATOMIC_DATA_DIR: /data
+      ATOMIC_USD_DIR: /data/usd
+    volumes:
+      - ${ATOMIC_USD_DIR:-./.atomic/usd-exchange}:/data/usd
+    depends_on:
+      threeos-stub:
+        condition: service_healthy
+    restart: unless-stopped
+
+  atomic-editor:
+    image: atomic-volume-manager:0.6
+    profiles: ["gui"]
+    command: ["/usr/local/bin/atomic-entrypoint"]
+    environment:
+      DISPLAY: :0
+      # Leave WAYLAND_DISPLAY unset. This winit build connects to Wayland whenever
+      # that variable is set and then waits forever, so no window appears. X11
+      # (XWayland) also keeps the Vulkan buffer inside the Windows frame.
+      WINIT_UNIX_BACKEND: x11
+      XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
+      PULSE_SERVER: unix:/mnt/wslg/PulseServer
+      ATOMIC_PROJECT: ${ATOMIC_PROJECT:-/workspace/devlog/samples/example.3vplproj}
+      ATOMIC_DATA_DIR: /data
+      ATOMIC_USD_DIR: /data/usd
+      THREEOS_KERNEL_PATH: ${THREEOS_KERNEL_PATH:-}
+      FORMA_BIN: /usr/local/bin/forma
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+      # Dozen (Mesa dzn) turns /dev/dxg into a Vulkan device for the RTX 3070.
+      # Restrict the loader to that ICD so llvmpipe is not selected.
+      MESA_D3D12_DEFAULT_ADAPTER_NAME: NVIDIA
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/dzn_icd.json
+      # Dozen loads libd3d12.so from the WSL driver mount. The container linker
+      # does not search that directory on its own.
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib
+    volumes:
+      - ${ATOMIC_REPO:-.}:/workspace:ro
+      - atomic-data:/data
+      - ${ATOMIC_USD_DIR:-./.atomic/usd-exchange}:/data/usd
+      - ./docker/volume-manager/atomic-entrypoint.sh:/usr/local/bin/atomic-entrypoint:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+      - /usr/lib/wsl:/usr/lib/wsl
+    runtime: nvidia
+    devices:
+      - /dev/dxg:/dev/dxg
+    cpus: "2.0"
+    depends_on:
+      threeos-stub:
+        condition: service_healthy
+
+volumes:
+  atomic-data:

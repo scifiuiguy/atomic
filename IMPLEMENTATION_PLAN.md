@@ -538,7 +538,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[ ] <b>Task 5.3: Bindings UI (minimal)</b> — <i>nice-to-have until APK</i>
 <ul>
 <li>[ ] <code>target_bindings</code> on snapshot; connected/disconnected wiring.</li>
-<li>[ ] Sim on snapshot tick (decouple background thread) — <b>must-have Phase 0.6</b> (container).</li>
+<li>[x] Sim on snapshot tick (background thread) — Phase 0.6.</li>
 </ul></li>
 <li>[x] <b>Task 5.4: Agent dev shim (Cursor as stand-in 3OS agent)</b>
 <ul>
@@ -605,21 +605,21 @@ All items must pass on the <b>prototype hardware</b> target:
 <p><b>Lock (2025-12):</b> Gate viewer = <code>atomic-editor</code> (wgpu). Compose includes a <b>3OS stub</b> service (healthcheck only, <code>THREEOS_KERNEL_PATH</code> documented). Submodule <code>third_party/3OS</code> pin unchanged until 0.7 link. Task 5.3 background sim tick becomes <b>must-have</b> here.</p>
 
 <ul>
-<li>[ ] <b>Task 6.1: Docker image</b>
+<li>[x] <b>Task 6.1: Docker image</b>
 <ul>
-<li>[ ] <code>docker/volume-manager/Dockerfile</code> — Rust build + GPU runtime (<code>nvidia-container-toolkit</code> on WSL2).</li>
-<li>[ ] Entrypoint runs <code>atomic-editor</code> (project mount); Vulkan/EGL + <code>DISPLAY</code> for WSLg.</li>
+<li>[x] <code>docker/volume-manager/Dockerfile</code> — Rust build of editor, CLI, and forma; GPU runtime documented for WSL2.</li>
+<li>[x] Entrypoint runs <code>atomic-editor</code> (project mount); Vulkan summary + <code>DISPLAY</code> for WSLg.</li>
 </ul></li>
-<li>[ ] <b>Task 6.2: Compose</b>
+<li>[x] <b>Task 6.2: Compose</b>
 <ul>
-<li>[ ] <code>docker-compose.prototype.yml</code> — <code>atomic-editor</code>, <code>threeos-stub</code> healthcheck, shared volumes for project + USD exchange folder.</li>
-<li>[ ] <code>docs/dev/WSL2_DOCKER.md</code> — enable WSL2, NVIDIA CUDA driver, container toolkit, WSLg GUI sanity check.</li>
+<li>[x] <code>docker-compose.prototype.yml</code> — <code>atomic-editor</code> (<code>gui</code> profile), <code>threeos-stub</code> healthcheck, USD volume.</li>
+<li>[x] <code>docs/dev/WSL2_DOCKER.md</code> — Ubuntu on <code>F:\WSL</code>, Docker Engine, NVIDIA toolkit, WSLg.</li>
 </ul></li>
-<li>[ ] <b>Task 6.3: Config</b>
+<li>[x] <b>Task 6.3: Config</b>
 <ul>
-<li>[ ] Env-driven: <code>ATOMIC_DATA_DIR</code>, <code>THREEOS_KERNEL_PATH</code> (reserved), logging.</li>
-<li>[ ] CPU affinity / cgroup notes in runbook so container threads do not starve VM host processes (and vice versa).</li>
-<li>[ ] Decoupled sim tick → snapshot publish (Task 5.3) in container loop.</li>
+<li>[x] Env-driven: <code>ATOMIC_DATA_DIR</code>, <code>ATOMIC_PROJECT</code>, <code>THREEOS_KERNEL_PATH</code> (reserved), logging.</li>
+<li>[x] Editor service capped at 2 CPUs; notes in the runbook.</li>
+<li>[x] Sim thread steps pulse and runs <code>layout_cluster</code> when requested; wgpu reads the published snapshot.</li>
 </ul></li>
 </ul>
 
@@ -648,7 +648,14 @@ All items must pass on the <b>prototype hardware</b> target:
 
 </details>
 
-<p><b>Gate:</b> <code>docker compose up</code> on WSL2 opens <code>atomic-editor</code> with a mounted project (WSLg); stub service healthy; tag <code>v0.6.0</code>. <i>CloudXR to Quest is <b>v1.0</b> — does not require WSLg.</i></p>
+<p><b>Gate:</b></p>
+<ul>
+<li>[x] <code>docker compose up</code> on WSL2 opens <code>atomic-editor</code> with a mounted project (WSLg window).</li>
+<li>[x] <code>threeos-stub</code> healthy.</li>
+<li>[x] <code>wgpu adapter:</code> names the RTX 3070 (<code>device_type=DiscreteGpu</code>) via Mesa Dozen.</li>
+<li>[x] Tag <code>v0.6.0</code>.</li>
+</ul>
+<p><i>CloudXR to Quest is <b>v1.0</b> — does not require WSLg. Quest APK, HMD hover, and bindings UI stay deferred.</i></p>
 
 </details>
 </blockquote>
@@ -1026,4 +1033,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: tagged <code>v0.5.0</code> — Phase 0.5 desktop gate passed; APK / HMD CLUSTER UX deferred; Phase 0.6 = Atomic Docker + WSL2 setup.</i>
+<i>Last updated: tagged <code>v0.6.0</code> — Phase 0.6 volume manager on WSL2; WSLg window and discrete NVIDIA adapter confirmed. Next is Phase 0.7 (3OS embed).</i>

@@ -44,8 +44,13 @@ impl EditorSession {
         &mut self.bundle.graph
     }
 
-    pub fn snapshot(&mut self) -> GraphSnapshot {
+    /// One exec-pulse step. The desktop sim thread calls this; the renderer does not.
+    pub fn tick_pulse(&mut self) {
         self.pulse.step(&self.bundle.graph);
+    }
+
+    /// Immutable view of the current graph, layout, and pulse. Does not advance the sim.
+    pub fn capture_snapshot(&self) -> GraphSnapshot {
         let layout = layout_cluster(&self.bundle.graph);
         let spine_x = 0.0;
         let mut splines = Vec::new();
@@ -62,6 +67,11 @@ impl EditorSession {
             pulse_tick: self.pulse.tick(),
             pulse_exec_nodes: self.pulse.active_node_list(),
         }
+    }
+
+    pub fn snapshot(&mut self) -> GraphSnapshot {
+        self.tick_pulse();
+        self.capture_snapshot()
     }
 
     pub fn push_undo(&mut self) {

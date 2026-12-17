@@ -2,6 +2,15 @@
 
 Record the **minimum upstream revisions** each Atomic release was validated against.
 
+## v0.6.0 (Phase 0.6)
+
+| Component | Notes |
+|-----------|--------|
+| Workspace | **0.6.0**; volume-manager image `atomic-volume-manager:0.6` |
+| Host | Ubuntu `AtomicUbuntu` on WSL2, virtual disk `F:\WSL\AtomicUbuntu`; Docker Engine inside that distro |
+| Viewer | `atomic-editor` via WSLg (`--profile gui`). Adapter: Microsoft Direct3D12 (NVIDIA GeForce RTX 3070 Laptop GPU), `device_type=DiscreteGpu`, Mesa Dozen 26.3.2 |
+| 3OS | Stub sidecar only. Submodule pin unchanged until 0.7 |
+
 ## v0.5.0 (Phase 0.5)
 
 | Component | Notes |

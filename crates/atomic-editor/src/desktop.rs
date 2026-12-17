@@ -1,21 +1,39 @@
 //! wgpu desktop viewer (minimal hull wireframes + splines + pulse tint).
 
 use crate::session::EditorSession;
+use crate::snapshot::GraphSnapshot;
 use anyhow::Result;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
 use winit::{
     application::ApplicationHandler,
     event::WindowEvent,
-    event_loop::{ActiveEventLoop, EventLoop},
+    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
     keyboard::{Key, NamedKey},
     window::{Window, WindowId},
 };
 
 pub fn run_desktop(session: EditorSession) -> Result<()> {
     let session = Arc::new(Mutex::new(session));
+    let published = Arc::new(Mutex::new(session.lock().unwrap().capture_snapshot()));
+    let layout_requested = Arc::new(AtomicBool::new(false));
+    let extra_steps = Arc::new(AtomicU32::new(0));
+    let stop = Arc::new(AtomicBool::new(false));
+    spawn_sim(
+        Arc::clone(&session),
+        Arc::clone(&published),
+        Arc::clone(&layout_requested),
+        Arc::clone(&extra_steps),
+        Arc::clone(&stop),
+    );
     let loop_ = EventLoop::new()?;
     let mut app = EditorApp {
-        session,
+        published,
+        layout_requested,
+        extra_steps,
+        stop,
         window: None,
         state: None,
     };
@@ -23,8 +41,41 @@ pub fn run_desktop(session: EditorSession) -> Result<()> {
     Ok(())
 }
 
-struct EditorApp {
+fn spawn_sim(
     session: Arc<Mutex<EditorSession>>,
+    published: Arc<Mutex<GraphSnapshot>>,
+    layout_requested: Arc<AtomicBool>,
+    extra_steps: Arc<AtomicU32>,
+    stop: Arc<AtomicBool>,
+) {
+    thread::Builder::new()
+        .name("atomic-sim".into())
+        .spawn(move || {
+            while !stop.load(Ordering::Relaxed) {
+                let snap = {
+                    let mut s = session.lock().unwrap();
+                    if layout_requested.swap(false, Ordering::Relaxed) {
+                        let _ = s.layout_cluster();
+                    }
+                    let extra = extra_steps.swap(0, Ordering::Relaxed);
+                    if extra > 0 {
+                        s.run_pulse_steps(extra as usize);
+                    }
+                    s.tick_pulse();
+                    s.capture_snapshot()
+                };
+                *published.lock().unwrap() = snap;
+                thread::sleep(Duration::from_millis(16));
+            }
+        })
+        .expect("sim thread");
+}
+
+struct EditorApp {
+    published: Arc<Mutex<GraphSnapshot>>,
+    layout_requested: Arc<AtomicBool>,
+    extra_steps: Arc<AtomicU32>,
+    stop: Arc<AtomicBool>,
     window: Option<Arc<Window>>,
     state: Option<RenderState>,
 }
@@ -38,7 +89,7 @@ impl ApplicationHandler for EditorApp {
             event_loop
                 .create_window(
                     Window::default_attributes()
-                        .with_title("Atomic Editor (0.5)")
+                        .with_title("Atomic Editor (0.6)")
                         .with_inner_size(winit::dpi::LogicalSize::new(1280, 720)),
                 )
                 .unwrap(),
@@ -50,13 +101,18 @@ impl ApplicationHandler for EditorApp {
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
-            WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::CloseRequested => {
+                self.stop.store(true, Ordering::Relaxed);
+                event_loop.exit();
+            }
+            WindowEvent::Resized(size) => {
+                if let Some(state) = &mut self.state {
+                    state.resize(size.width, size.height);
+                }
+            }
             WindowEvent::RedrawRequested => {
                 if let (Some(window), Some(state)) = (&self.window, &mut self.state) {
-                    let snap = {
-                        let mut s = self.session.lock().unwrap();
-                        s.snapshot()
-                    };
+                    let snap = self.published.lock().unwrap().clone();
                     state.update_scene(&snap);
                     match state.render(window) {
                         Ok(()) => {}
@@ -74,27 +130,22 @@ impl ApplicationHandler for EditorApp {
                     event_loop.exit();
                 }
                 if event.logical_key == Key::Named(NamedKey::Space) {
-                    let mut s = self.session.lock().unwrap();
-                    for _ in 0..3 {
-                        s.run_pulse_steps(1);
-                    }
-                    if let Some(w) = &self.window {
-                        w.request_redraw();
-                    }
+                    self.extra_steps.fetch_add(3, Ordering::Relaxed);
                 }
                 if event.logical_key == Key::Character("l".into()) {
-                    let mut s = self.session.lock().unwrap();
-                    let _ = s.layout_cluster();
-                    if let Some(w) = &self.window {
-                        w.request_redraw();
-                    }
+                    self.layout_requested.store(true, Ordering::Relaxed);
                 }
             }
             _ => {}
         }
     }
 
-    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        // Return to the OS between frames so WSLg can move, resize, and close the window.
+        // A blocking vsync wait inside RedrawRequested never reads those events.
+        event_loop.set_control_flow(ControlFlow::WaitUntil(
+            Instant::now() + Duration::from_millis(16),
+        ));
         if let Some(w) = &self.window {
             w.request_redraw();
         }
@@ -113,8 +164,13 @@ struct RenderState {
 impl RenderState {
     async fn new(window: Arc<Window>) -> Self {
         let size = window.inner_size();
+        // Vulkan only. Dozen is the WSL GPU path; an OpenGL surface would reject it.
+        // Dozen reports Vulkan conformance 0, which wgpu hides unless this flag is set.
         let instance_desc = wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::all(),
+            backends: wgpu::Backends::VULKAN,
+            flags: wgpu::InstanceFlags::from_build_config()
+                .with_env()
+                .union(wgpu::InstanceFlags::ALLOW_UNDERLYING_NONCOMPLIANT_ADAPTER),
             ..Default::default()
         };
         let instance = wgpu::Instance::new(&instance_desc);
@@ -127,8 +183,35 @@ impl RenderState {
                 compatible_surface: Some(&surface),
                 force_fallback_adapter: false,
             })
-            .await
-            .expect("adapter");
+            .await;
+        let adapter = match adapter {
+            Some(adapter) => adapter,
+            None => {
+                for candidate in instance.enumerate_adapters(wgpu::Backends::VULKAN) {
+                    let info = candidate.get_info();
+                    eprintln!(
+                        "wgpu candidate: {} backend={:?} device_type={:?} surface={}",
+                        info.name,
+                        info.backend,
+                        info.device_type,
+                        candidate.is_surface_supported(&surface)
+                    );
+                }
+                instance
+                    .request_adapter(&wgpu::RequestAdapterOptions {
+                        power_preference: wgpu::PowerPreference::HighPerformance,
+                        compatible_surface: None,
+                        force_fallback_adapter: false,
+                    })
+                    .await
+                    .expect("adapter")
+            }
+        };
+        let info = adapter.get_info();
+        eprintln!(
+            "wgpu adapter: {} backend={:?} device_type={:?}",
+            info.name, info.backend, info.device_type
+        );
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor::default(), None)
             .await
@@ -140,15 +223,19 @@ impl RenderState {
             .copied()
             .find(|f| f.is_srgb())
             .unwrap_or(caps.formats[0]);
+        let present_mode = [wgpu::PresentMode::AutoNoVsync, wgpu::PresentMode::Mailbox, wgpu::PresentMode::Immediate]
+            .into_iter()
+            .find(|mode| caps.present_modes.contains(mode))
+            .unwrap_or(wgpu::PresentMode::AutoVsync);
         let config = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format,
             width: size.width.max(1),
             height: size.height.max(1),
-            present_mode: wgpu::PresentMode::AutoVsync,
+            present_mode,
             alpha_mode: caps.alpha_modes[0],
             view_formats: vec![],
-            desired_maximum_frame_latency: 2,
+            desired_maximum_frame_latency: 1,
         };
         surface.configure(&device, &config);
         Self {

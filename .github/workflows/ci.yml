@@ -92,7 +92,7 @@ jobs:
       - name: Required docs
         run: |
           set -e
-          for f in docs/BUILD.md docs/COMPAT.md docs/PARALLELISM.md docs/QUEST_TESTING.md docs/PROTOTYPE_RUNBOOK.md docs/LEGACY_MAP.md docs/AGENT_MCP.md docs/devlog/CAPTURE.md; do
+          for f in docs/BUILD.md docs/COMPAT.md docs/PARALLELISM.md docs/QUEST_TESTING.md docs/PROTOTYPE_RUNBOOK.md docs/LEGACY_MAP.md docs/AGENT_MCP.md docs/devlog/CAPTURE.md docs/dev/WSL2_DOCKER.md; do
             test -f "$f" || (echo "missing $f" && exit 1)
           done
 
@@ -103,3 +103,26 @@ jobs:
           path: |
             devlog/out/hero.png
             devlog/out/hero.gif
+
+  volume-manager:
+    name: Volume-manager image (Phase 0.6)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build image and check 3OS stub
+        run: |
+          set -euo pipefail
+          docker compose -f docker-compose.prototype.yml build threeos-stub
+          docker compose -f docker-compose.prototype.yml up -d threeos-stub usd-watch
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if docker compose -f docker-compose.prototype.yml logs threeos-stub | grep -q "not linked until 0.7"; then
+              docker compose -f docker-compose.prototype.yml ps
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose -f docker-compose.prototype.yml logs
+          exit 1

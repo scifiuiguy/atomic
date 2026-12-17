@@ -72,7 +72,7 @@ ctest --test-dir build -C Release
 | `cmake/` | Future extras (3OS fetch, install rules) |
 | `third_party/3OS` | Git submodule — documented in `COMPAT.md`; **not built** until Phase 0.7 |
 | `tools/forma/` | forma checkout (Phase 0.1) |
-| `docker/` | Volume-manager image (Phase 0.6) |
+| `docker/` | Volume-manager image (Phase 0.6). Runbook: [`docs/dev/WSL2_DOCKER.md`](dev/WSL2_DOCKER.md) |
 | `schemas/` | `.3vpl` / IR JSON schemas (Phase 0.2+) |
 | `devlog/` | Capture scenes; large exports under `devlog/out/` (gitignored) |
 
