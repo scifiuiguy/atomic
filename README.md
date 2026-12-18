@@ -444,7 +444,7 @@ Atomic rides on the same <b>3OS Server</b> stack as volume managers and Windows 
 
 Two <b>minimal Windows VMs</b> to exercise basic <b>OpenUSD</b> bridges from Blender, Unreal, Unity, and peers. <b>Most Atomic / volume-manager work runs in Docker</b> on the host because VRAM cannot yet host a full farm.
 
-<b>Early priority:</b> validate in-headset on <b>Quest 2</b> before CloudXR via the <a href="IMPLEMENTATION_PLAN.md#quest-testing-ladder">pre-CloudXR testing ladder</a> (sideloaded glyph/graph APKs → 3OS Quest harness → optional Air Link/ALVR); <b>CloudXR</b> remains the v1.0.0 shipping stream.
+<b>Early priority:</b> validate in-headset on <b>Quest 2</b> before CloudXR via the <a href="IMPLEMENTATION_PLAN.md#quest-testing-ladder">pre-CloudXR testing ladder</a> (sideloaded glyph/graph APKs → 3OS Quest harness → optional Air Link/ALVR). <b>CloudXR</b> to Quest is a Phase <b>0.7</b> task; <b>v1.0.0</b> still requires that stream in the full prototype gate.
 
 </details>
 
@@ -488,7 +488,7 @@ Enterprise room-scale spec described in the <a href="https://github.com/scifiuig
 
 <p><b>Pre-alpha:</b> Atomic does not yet have a released build available for testing on <b>Meta Quest</b> (or other HMDs). A sideloadable Quest build aligned with the 3OS + CloudXR prototype path is <b>coming soon</b>.</p>
 
-<p>Version roadmap <b>v0.0.1 → v1.0.0</b> (Quest 2 + CloudXR on the RTX 3070 prototype): <a href="IMPLEMENTATION_PLAN.md"><code>IMPLEMENTATION_PLAN.md</code></a>.</p>
+<p>Version roadmap <b>v0.0.1 → v1.0.0</b> (CloudXR to Quest 2 in Phase <b>0.7</b>; full RTX 3070 prototype at <b>v1.0.0</b>): <a href="IMPLEMENTATION_PLAN.md"><code>IMPLEMENTATION_PLAN.md</code></a>.</p>
 
 Toolchain <b>not yet wired</b> at repo root. Target flow (draft):
 

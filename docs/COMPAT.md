@@ -59,7 +59,7 @@ Record the **minimum upstream revisions** each Atomic release was validated agai
 |------------|-----|------------------------|
 | [3OS](https://github.com/scifiuiguy/3OS) | Submodule `third_party/3OS` @ **`main`** (track branch; record SHA when tagging) | No — header/link integration starts Phase **0.7** |
 | [forma](https://github.com/wrong-nebula/forma) | See **v0.1.0** above | — |
-| [3OS_Unity](https://github.com/scifiuiguy/3OS_Unity) | — | Quest harness with CloudXR, Phase **1.0** |
+| [3OS_Unity](https://github.com/scifiuiguy/3OS_Unity) | — | Quest harness with CloudXR, Phase **0.7** |
 
 ### Updating the 3OS submodule
 

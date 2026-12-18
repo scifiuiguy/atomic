@@ -6,13 +6,13 @@ Phases are **dependency-ordered**. Patch releases (`v0.x.y`) land only when the 
 
 ```text
 v0.0.1 scaffold → v0.1.0 forma glyphs & devlog captures → v0.2 formats → v0.3 IR
-    → v0.4 bpy → v0.5 editor runtime → v0.6 Docker VM → v0.7 3OS embed
-    → v0.8 VM agent → v0.9 dual DCC/USD → v1.0.0 CloudXR + Quest 2 (laptop prototype)
+    → v0.4 bpy → v0.5 editor runtime → v0.6 Docker VM → v0.7 3OS embed + CloudXR Quest
+    → v0.8 VM agent → v0.9 dual DCC/USD → v1.0.0 laptop prototype
 ```
 
 <b>Devlog priority:</b> Phase <b>0.1</b> ships shareable screenshots/GIFs of origami node-glyphs before the full VPL file stack exists.
 
-<b>Headset testing:</b> <b>CloudXR</b> is the production stream at <b>v1.0.0</b>, but you can wear <b>Quest 2</b> in every phase from <b>0.1</b> onward via a documented <a href="#quest-testing-ladder">pre-CloudXR ladder</a> (sideloaded viewers → 3OS Quest harness → interim PCVR stream).
+<b>Headset testing:</b> <b>CloudXR</b> to Quest 2 is a Phase <b>0.7</b> task. <b>v1.0.0</b> still requires that stream in the acceptance table, together with the VMs and the voice capstone. Earlier phases can use the <a href="#quest-testing-ladder">pre-CloudXR ladder</a> (sideloaded viewers → 3OS Quest harness → interim PCVR stream).
 
 **North-star demo at v1.0.0:** Wear Quest 2 → see the composited 3OS/Atomic volume → select an asset in **VM #1** → open or create a bound `.3vplproj` → edit iconographic nodes in XR (3OS selection model) → hot-reload transpiled script in that DCC → see execution pulses in the graph → confirm **VM #2** (second DCC) is reachable with a second binding or shared USD stage smoke test in the same session → **capstone:** press the agent <b>MIC</b>, speak a graph edit request, hear a bidirectional voice reply, and see <b>new Atomic nodes</b> appear in the live volume (see <a href="#voice-agent-v100">voice agent integration</a>).
 
@@ -158,7 +158,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🥽 In-headset testing ladder (pre-CloudXR)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>CloudXR</b> (Phase 1.0) streams the <b>live volume-manager compositor</b> from the RTX 3070 host. Phase <b>0.7</b> does not build or sideload a Quest APK. On-device hand input is confirmed on the CloudXR pose stream (tier 5).</p>
+<p><b>CloudXR</b> (Phase <b>0.7</b>) streams the <b>live volume-manager compositor</b> from the RTX 3070 host. On-device hand input is confirmed on that pose stream (tier 5).</p>
 
 <p>Full playbook: <code>docs/QUEST_TESTING.md</code> (stub in Phase 0.0). Target device: <b>Meta Quest 2</b> @ <code>display_refresh_hz: 72</code> unless noted.</p>
 
@@ -170,7 +170,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <tr><td><b>2 — Graph preview</b></td><td><b>0.5</b>–<b>0.6</b></td><td>Exported <code>.3vpl</code> layout + pulses (optional); same gallery tech with graph data</td><td>Sideload <code>atomic-graph-preview.apk</code>; drop updated export on headset (<code>Documents/Atomic/</code>). Desktop editor is still source of truth.</td></tr>
 <tr><td><b>3 — 3OS interaction</b></td><td>with the 3OS build</td><td>Atomic volume inside <b>3OS</b> pinch / selection semantics on real graph picks</td><td>Build from <b>3OS_Unity</b> Quest template + Atomic panel plugin; or Atomic repo’s pinned submodule build. Not part of the 0.7 gate.</td></tr>
 <tr><td><b>4 — Interim host stream</b></td><td><b>0.8</b>–<b>0.9</b> (optional)</td><td>Live compositor from host PC in headset (higher latency OK for dev)</td><td>Document one path in <code>QUEST_TESTING.md</code>: e.g. <b>Meta Air Link</b> / <b>Link</b> / <b>Virtual Desktop</b> / <b>ALVR</b> viewing the Windows/Linux desktop or a fullscreen offscreen viewer window—not the shipping CloudXR stack. Use to sanity-check VMs + editor while CloudXR is wired.</td></tr>
-<tr><td><b>5 — CloudXR</b></td><td><b>1.0</b></td><td>Production stream of volume manager + VMs path</td><td>Replaces tier 4 for the v1.0.0 bar; tier 1–3 APKs remain for fast glyph/graph regression.</td></tr>
+<tr><td><b>5 — CloudXR</b></td><td><b>0.7</b></td><td>Production stream of the volume-manager compositor</td><td>Quest client receives the composited volume. On-device hand pose arrives on the CloudXR media channel. Tier 1–3 APKs remain for fast glyph/graph regression.</td></tr>
 </tbody>
 </table>
 
@@ -659,7 +659,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[x] <code>wgpu adapter:</code> names the RTX 3070 (<code>device_type=DiscreteGpu</code>) via Mesa Dozen.</li>
 <li>[x] Tag <code>v0.6.0</code>.</li>
 </ul>
-<p><i>CloudXR to Quest is <b>v1.0</b> — does not require WSLg. Quest APK, HMD hover, and bindings UI stay deferred.</i></p>
+<p><i>CloudXR to Quest is Phase <b>0.7</b> — it does not require WSLg. HMD hover and bindings UI stay deferred.</i></p>
 
 </details>
 </blockquote>
@@ -671,9 +671,9 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🧩 Phase 0.7: 3OS embedding (v0.7.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> The live container accepts a pinch on its control socket and a tool call from the container MCP server. Linking the 3OS build waits until that build has an agent UI. This milestone does not build or sideload a Quest APK.</p>
+<p><b>Goal:</b> The live container accepts a pinch on its control socket and a tool call from the container MCP server, and Quest 2 receives that compositor through CloudXR. Linking the 3OS build waits until that build has an agent UI.</p>
 
-<p><b>Lock (2026-12):</b> Submodule pin stays <code>3ad4e530</code> and is not linked. The wgpu WSLg window stays the desktop viewer. A pinch message flashes that window off purple and the PC plays a beep. That message was confirmed from the XR simulator. On-device hand input waits for the CloudXR pose stream in Phase <b>1.0</b>. A tool call through the container MCP server changes the same live editor.</p>
+<p><b>Lock (2026-12):</b> Submodule pin stays <code>3ad4e530</code> and is not linked. The wgpu WSLg window stays the desktop viewer. A pinch message flashes that window off purple and the PC plays a beep. That message was confirmed from the XR simulator. A tool call through the container MCP server changes the same live editor. On-device hand pose is confirmed on the CloudXR media channel.</p>
 
 <ul>
 <li>[ ] <b>Task 7.1: SDK / ABI integration</b> — <i>deferred until the 3OS build is integrated</i>
@@ -701,10 +701,9 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[ ] CI job (optional): submit one <code>atomic-mcp</code> JSON payload to the container editor with no LLM.</li>
 <li>[x] A <code>layout_cluster</code> call through the container <code>atomic-mcp</code> changed the running editor (green tint, <code>hulls: 3</code>).</li>
 </ul></li>
-<li>[x] <b>Task 7.6: Pinch signal</b> — <i>no Quest build in this milestone</i>
+<li>[x] <b>Task 7.6: Pinch signal</b>
 <ul>
 <li>[x] On pinch, the wgpu window flashes a non-purple clear color and the PC plays a beep. Confirmed from the XR simulator over the control socket.</li>
-<li>[x] Quest APK, sideload, and on-device hand confirmation are out of 0.7. They wait for the CloudXR pose stream (Phase <b>1.0</b>).</li>
 </ul></li>
 <li>[ ] <b>Task 7.7: Agent backend seam</b>
 <ul>
@@ -712,6 +711,18 @@ All items must pass on the <b>prototype hardware</b> target:
 <li>[ ] <code>AgentBackend</code> is a config the 3OS UI can select between <code>desktop_relay</code> and <code>local_llm</code>. Either one calls the same MCP tool names.</li>
 <li>[x] <b>Claude Code</b>, <b>Codex</b>, and <b>Copilot</b> are named <code>desktop_relay</code> slots. No implementation for those hosts in 0.7.</li>
 <li>[ ] <code>local_llm</code>: config slot only (endpoint, model id). No local model is installed in 0.7.</li>
+</ul></li>
+<li>[ ] <b>Task 7.8: CloudXR server</b>
+<ul>
+<li>[ ] Install/configure the streaming server on the host. Document the 8 GB GPU budget for the later VM guests; the measured VM-plus-encoder timeslice stays with Phases <b>0.8</b>–<b>1.0</b>.</li>
+<li>[ ] Latency / bitrate <b>profiles per refresh tier</b> (start with <code>display_refresh_hz: 72</code> Quest 2; document how to add 90/120 Hz profiles).</li>
+<li>[ ] Runtime reads <code>display_refresh_hz</code> (config / CloudXR session / HMD capability) for frame period <code>T = 1/hz</code>. Telemetry batching that consumes it stays in Phase <b>0.8</b>.</li>
+</ul></li>
+<li>[ ] <b>Task 7.9: Quest 2 client</b>
+<ul>
+<li>[ ] Sideloadable APK or CloudXR thin client config consuming the streamed volume (may live in sibling repo; artifact linked from release).</li>
+<li>[ ] On-device hand pose arrives on the CloudXR media channel. This is the first Quest confirmation.</li>
+<li>[ ] Pairing / session start documented.</li>
 </ul></li>
 </ul>
 
@@ -722,7 +733,8 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <ul>
 <li><b>CPU:</b> Input handling stays on 3OS path; <b>graph pick tests</b> run against the latest snapshot without locking the editor.</li>
-<li><b>GPU:</b> The wgpu WSLg window keeps the swap chain. A pinch only changes the clear color for one flash.</li>
+<li><b>GPU:</b> The wgpu WSLg window keeps the swap chain. A pinch only changes the clear color for one flash. <b>CloudXR encode</b> runs as an asynchronous pipeline fed from the composited frame; avoid a stall between the render thread and the encoder (triple-buffer handoff).</li>
+<li><b>Quest:</b> Client decode and reprojection overlap incoming frames.</li>
 <li><b>Latency:</b> Target &lt; one <b>display frame</b> of queue depth between pinch and highlight (frame length from <code>display_refresh_hz</code>, not a fixed ms constant).</li>
 </ul>
 
@@ -734,8 +746,8 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>0.7:</b> no Quest build and no sideload. The pinch is a control-socket message, confirmed from the XR simulator.</li>
-<li>On-device hand input is confirmed when CloudXR carries the pose stream (tier 5). Full <b>3OS_Unity</b> pinch-select waits until the 3OS build is integrated.</li>
+<li><b>0.7:</b> the control-socket pinch is confirmed from the XR simulator. Quest 2 then receives the compositor through CloudXR (tier 5), and on-device hand pose arrives on that media channel.</li>
+<li>Full <b>3OS_Unity</b> pinch-select waits until the 3OS build is integrated.</li>
 </ul>
 
 </details>
@@ -744,10 +756,10 @@ All items must pass on the <b>prototype hardware</b> target:
 <ul>
 <li>[x] A pinch on the control socket flashes the editor and beeps.</li>
 <li>[x] A tool call through the container MCP server changes the running editor.</li>
-<li>[x] No Quest APK is required for this milestone.</li>
+<li>[ ] CloudXR delivers the composited volume to Quest 2, and an on-device hand pose arrives on that media channel.</li>
 <li>[ ] Tag <code>v0.7.0</code>.</li>
 </ul>
-<p>Full 3OS link, the <code>local_llm</code> config slot, and the other desktop agents stay out of this tag. On-device hand input is a Phase <b>1.0</b> CloudXR check.</p>
+<p>Full 3OS link, the <code>local_llm</code> config slot, and the other desktop agents stay out of this tag. Voice, dual-VM soak, and the v1.0.0 acceptance table stay in Phase <b>1.0</b>.</p>
 
 </details>
 </blockquote>
@@ -820,7 +832,7 @@ All items must pass on the <b>prototype hardware</b> target:
 <summary><b>🌐 Phase 0.9: Dual DCC + OpenUSD (v0.9.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> Two VMs, two apps, shared USD story — headset via <b>tier 3</b> (+ optional <b>tier 4</b> stream); CloudXR not required yet.</p>
+<p><b>Goal:</b> Two VMs, two apps, shared USD story. The headset path is the Phase <b>0.7</b> CloudXR stream when that task has passed; tier 3 and optional tier 4 remain available.</p>
 
 <p><b>Default DCC pair for v1.0.0:</b> <b>Blender</b> (VM #1) + <b>Unity</b> (VM #2). Unreal may substitute VM #2 if Unity licensing/setup is faster; document choice in runbook.</p>
 
@@ -864,7 +876,7 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <ul>
 <li>Dual-binding demo narrated in-headset: tier 3 APK or tier 4 stream shows graph pulses while both VMs run (operator switches focus on host).</li>
-<li>Rehearse full demo script minus CloudXR install—reduces risk before Phase 1.0.</li>
+<li>Rehearse the full demo script on the Phase <b>0.7</b> CloudXR stream before the Phase 1.0 gate.</li>
 </ul>
 
 </details>
@@ -878,24 +890,12 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <blockquote>
 <details>
-<summary><b>🥽 Phase 1.0: CloudXR + Quest 2 (v1.0.0)</b></summary>
+<summary><b>🥽 Phase 1.0: Full prototype gate (v1.0.0)</b></summary>
 <hr style="border: 1px solid gray;">
 
-<p><b>Goal:</b> Full prototype stack on RTX 3070 — <b>this release is the laptop/PC bar</b>, not Puget Bay.</p>
+<p><b>Goal:</b> Full prototype stack on RTX 3070 — <b>this release is the laptop/PC bar</b>, not Puget Bay. The CloudXR server and Quest client are Phase <b>0.7</b> (tasks <b>7.8</b> and <b>7.9</b>).</p>
 
 <ul>
-<li>[ ] <b>Task 10.1: CloudXR server</b>
-<ul>
-<li>[ ] Install/configure streaming server on host; GPU sharing plan with VMs + container documented.</li>
-<li>[ ] Latency / bitrate <b>profiles per refresh tier</b> (start with <code>display_refresh_hz: 72</code> Quest 2; document how to add 90/120 Hz profiles).</li>
-<li>[ ] Runtime reads <code>display_refresh_hz</code> (config / CloudXR session / HMD capability) for frame period <code>T = 1/hz</code>—no magic <code>72</code> constants in editor or telemetry code.</li>
-</ul></li>
-<li>[ ] <b>Task 10.2: Quest 2 client</b>
-<ul>
-<li>[ ] Sideloadable APK or CloudXR thin client config consuming the streamed volume (may live in sibling repo; artifact linked from release).</li>
-<li>[ ] On-device hand pose arrives on the CloudXR media channel. This is the first Quest confirmation; Phase 0.7 does not require a headset build.</li>
-<li>[ ] Pairing / session start documented.</li>
-</ul></li>
 <li>[ ] <b>Task 10.3: End-to-end demo script</b>
 <ul>
 <li>[ ] Scripted checklist matching <a href="#v100-acceptance-criteria-definition-of-done">v1.0.0 acceptance criteria</a> (including <b>#13</b> voice → node creation).</li>
@@ -932,11 +932,9 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>GPU:</b> <b>CloudXR encode</b> runs as an asynchronous pipeline fed from the composited frame; avoid stall between game/render thread and encoder (triple-buffer handoff).</li>
 <li><b>CPU:</b> Network send/receive for stream and IPC on <b>separate threads</b>; graph + telemetry consume only per-frame batches on the main editor tick.</li>
 <li><b>System:</b> On RTX 3070, schedule so <b>VM GPUs + container GPU + encoder</b> time-slice without starving the active display refresh path—document limits per profile in <code>PROTOTYPE_RUNBOOK.md</code> (72 Hz first).</li>
 <li><b>Future HMDs:</b> Quest 3 / PCVR @ 90–120 Hz reuse the same pipeline; validate by raising <code>display_refresh_hz</code> and running soak tests (encoder headroom may tighten on 3070).</li>
-<li><b>Quest:</b> Client decode/reprojection overlaps incoming frames; Atomic does not assume single-threaded end-to-end delivery.</li>
 </ul>
 
 </details>
@@ -947,8 +945,7 @@ All items must pass on the <b>prototype hardware</b> target:
 </summary>
 
 <ul>
-<li><b>Tier 5:</b> CloudXR replaces interim tier 4 for production; sideload tier 1–3 APKs remain regression canaries.</li>
-<li>Acceptance criterion streaming (#4) satisfied via CloudXR, not Air Link/ALVR.</li>
+<li>The CloudXR session from Phase <b>0.7</b> is the headset path for this gate. Acceptance criterion streaming (#4) is satisfied by that session.</li>
 <li><b>Voice capstone (#13):</b> exercise agent <b>MIC</b> on Quest 2 over CloudXR; confirm STT → graph mutation → NIM audio reply in one session.</li>
 </ul>
 
@@ -992,7 +989,7 @@ All items must pass on the <b>prototype hardware</b> target:
 | <b>Parallelism</b> | See <a href="#parallelism-default">project default</a>; review each phase panel before marking done. |
 | <b>Profiling</b> | Tracy / NSight / PIX hooks on hot paths from 0.5+; prove no accidental serialization under load before 1.0. |
 | <b>Display refresh</b> | Single config key <code>display_refresh_hz</code> (default 72); bitrate/telemetry profiles keyed by tier for future HMD upgrades. |
-| <b>Quest pre-CloudXR</b> | <a href="#quest-testing-ladder">Testing ladder</a> tiers 1–4 from Phase 0.1/0.5; CloudXR only at 1.0. |
+| <b>Quest pre-CloudXR</b> | <a href="#quest-testing-ladder">Testing ladder</a> tiers 1–4 from Phase 0.1/0.5; CloudXR at 0.7. |
 
 </details>
 
@@ -1058,4 +1055,4 @@ All items must pass on the <b>prototype hardware</b> target:
 
 <hr style="border: 1px solid gray;">
 
-<i>Last updated: Phase 0.7 control-socket pinch and container MCP tool call confirmed. No Quest build in 0.7; on-device hand input waits for CloudXR. Not tagged <code>v0.7.0</code>.</i>
+<i>Last updated: CloudXR server and Quest client moved into Phase 0.7 (tasks 7.8 and 7.9). VM agent, dual DCC, voice, and the v1.0.0 gate stay put. Not tagged <code>v0.7.0</code>.</i>

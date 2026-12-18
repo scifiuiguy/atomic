@@ -24,15 +24,15 @@ adb push devlog/quest/*.glb /sdcard/Documents/Atomic/glyphs/
 
 ## Tier 3 — Quest pinch signal
 
-Not part of Phase 0.7. That milestone confirmed the pinch on the editor control socket from the XR simulator: the window flashes and the PC beeps. The first on-device hand confirmation is the CloudXR pose stream (tier 5). Full **3OS_Unity** pinch-select waits until the 3OS build is integrated.
+Phase 0.7 confirmed the pinch on the editor control socket from the XR simulator: the window flashes and the PC beeps. The first on-device hand confirmation is the CloudXR pose stream (tier 5), also Phase 0.7. Full **3OS_Unity** pinch-select waits until the 3OS build is integrated.
 
 ## Tier 4 — Interim host stream (Phase 0.8–0.9, optional)
 
 Air Link / Link / Virtual Desktop / ALVR viewing host compositor — **not** the v1.0 shipping path.
 
-## Tier 5 — CloudXR (Phase 1.0)
+## Tier 5 — CloudXR (Phase 0.7)
 
-Production stream; tiers 1–3 remain regression APKs.
+Production stream of the volume-manager compositor. On-device hand pose arrives on the media channel. Tiers 1–3 remain regression APKs.
 
 ## v0.0.1
 
